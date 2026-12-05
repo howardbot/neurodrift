@@ -292,7 +292,7 @@ download them.
 | --- | --- | --- | --- |
 | `frontend/content/globeLand.ts` | `frontend/scripts/make-globe-land.mjs` | Natural Earth 1:50m land, via `world-atlas` | Public domain |
 | `frontend/content/globeRegions.ts` | `frontend/scripts/make-globe-regions.mjs` | Natural Earth 1:10m states and provinces | Public domain |
-| `frontend/public/brain3d/brain-v1.bin` | `frontend/scripts/make-brain-3d.py` | MNI ICBM 2009c template, CerebrA atlas | MNI copyright notice (kept in `public/brain3d/NOTICE.txt`); CerebrA CC0 |
+| `frontend/public/brain3d/brain-v2.<hash>.bin.gz` (+ `frontend/lib/brain3dAsset.ts`) | `frontend/scripts/make-brain-3d.py`, stored by `frontend/scripts/brain3d_codec.py` | MNI ICBM 2009c template, CerebrA atlas | MNI copyright notice (kept in `public/brain3d/NOTICE.txt`); CerebrA CC0 |
 
 ## Roadmap
 
@@ -312,4 +312,15 @@ download them.
 ```bash
 cd backend && pytest          # validation, QC, decoding sanity checks, experiment lifecycle, exports, report, re-run
 cd frontend && npm test       # formatting, API errors, stability explorer, site content, globe, 3D brain model, Ideas simulations
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend tests and the frontend typecheck, tests
+and production build on every pull request and every push to `main`, with the same Python and Node
+versions as the Docker images.
+
+A dev-only phone layout check (needs Playwright, not part of CI) loads every page at phone widths
+and fails on anything that sticks out past the screen edge; it finds the pages under `app/` itself:
+
+```bash
+cd frontend && node scripts/check-overflow.mjs --base http://localhost:3000 --widths 375,320
 ```
