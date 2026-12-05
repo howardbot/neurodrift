@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/components/motion";
 import { BCI_SITES, type BciSiteHow } from "@/content/bciToday";
 import { BRAIN_AREAS, BRAIN_ROUTES, type AreaId, type RouteId } from "@/content/learn";
-import { areaAnchor, nearestVertex, parseBrain3D, type Brain3D as BrainData, type Brain3DMesh, type Vec3 } from "@/lib/brain3d";
+import { areaAnchor, gunzipIfNeeded, nearestVertex, parseBrain3D, type Brain3D as BrainData, type Brain3DMesh, type Vec3 } from "@/lib/brain3d";
+import { BRAIN3D_URL } from "@/lib/brain3dAsset";
 
 // A real brain on /learn/brain-map: the cortex, cerebellum, brainstem and deep structures of
 // the MNI ICBM 2009c template, labelled with the CerebrA atlas (public/brain3d, made by
 // scripts/make-brain-3d.py). The same areas, BCI programs and routes as the flat map, drawn
 // with three.js. MNI coordinates (x right, y front, z up) map to three.js as (x, z, -y).
-
-export const BRAIN3D_URL = "/brain3d/brain-v1.bin";
 
 export interface Brain3DProps {
   selected: AreaId;
@@ -30,7 +29,7 @@ const load = () =>
     import("three/examples/jsm/controls/OrbitControls.js"),
     fetch(BRAIN3D_URL).then((r) => {
       if (!r.ok) throw new Error(`brain3d: ${r.status}`);
-      return r.arrayBuffer();
+      return r.arrayBuffer().then(gunzipIfNeeded);
     }),
   ]);
 

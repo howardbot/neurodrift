@@ -30,10 +30,11 @@ and you don't need them.
 
    A frontend-only PR means only the frontend container is rebuilt; backend, worker and data
    keep running.
-4. **Checks that must pass before you open a PR** (they all pass on `1eac281`):
+4. **Checks that must pass before you open a PR.** GitHub Actions (`.github/workflows/ci.yml`)
+   runs them on every PR as well, so a red check means the PR is not ready to merge:
    ```bash
-   cd backend && pip install -r requirements-dev.txt && pytest          # 79 passed
-   cd frontend && npm ci && npx tsc --noEmit && npm test && npm run build # 9 tests passed
+   cd backend && pip install -r requirements-dev.txt && pytest
+   cd frontend && npm ci && npx tsc --noEmit && npm test && npm run build
    ```
 5. **Hand back:** reply with the PR links and a two-line summary. The owner merges and asks the
    deploy session to pull `main` and rebuild.

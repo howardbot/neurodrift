@@ -133,7 +133,7 @@ export function Sidebar() {
               {section.items.map((item) =>
                 item.external ? (
                   <ScholarosLink key={item.href} className="group block rounded-md px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100">
-                    {item.label} <span className="text-[11px] text-zinc-400">private ↗</span>
+                    {item.label} <span className="text-[11px] text-zinc-500">private ↗</span>
                   </ScholarosLink>
                 ) : (
                   <NavLink key={item.href} href={item.href} active={item.active(pathname)} ariaCurrent={current(item, pathname)} sub={item.sub}>
@@ -169,7 +169,7 @@ function MenuLink({ item, pathname, onNavigate }: { item: NavItem; pathname: str
   if (item.external) {
     return (
       <ScholarosLink className="flex min-h-11 items-center gap-1.5 rounded-md px-3 text-[15px] text-zinc-700 active:bg-zinc-100 dark:text-zinc-300 dark:active:bg-zinc-800">
-        {item.label} <span className="text-xs text-zinc-400">private ↗</span>
+        {item.label} <span className="text-xs text-zinc-500">private ↗</span>
       </ScholarosLink>
     );
   }

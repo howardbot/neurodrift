@@ -7,12 +7,16 @@
 // experiment and two sessions, e.g. after "Load Demo Project" and one experiment):
 //   node scripts/check-overflow.mjs [--base http://localhost:3000] [--widths 375,320]
 //
+// Routes: every static page under app/ (found on disk, so new pages are checked without
+// editing this file), plus one project, session, experiment and session pair from the API.
+//
 // For every route and width it fails when
 //   1. document.scrollWidth is wider than the viewport;
 //   2. visible content (an element or a run of text) sticks out past either edge without a
 //      scrolling ancestor (overflow-x auto/scroll) holding it inside the viewport. Clipping
 //      by overflow hidden/clip only counts for decorative (aria-hidden) content and for
-//      text truncated with an ellipsis; anything else is content cut off;
+//      text truncated with an ellipsis; anything else is content cut off. Screen-reader-only
+//      text (clipped to nothing on purpose, like Tailwind's sr-only) is not visible content;
 //   3. a horizontally scrollable container does not scroll under a touch swipe, or the
 //      swipe also counts as a tap and navigates;
 //   4. a scroll-revealed block is still hidden after scrolling through the page;
@@ -22,8 +26,12 @@
 // overflow it would merely hide still counts.
 
 import { execSync } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app");
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
@@ -53,8 +61,19 @@ async function getJson(url) {
   return res.json();
 }
 
+/** Every page under app/ without a dynamic segment; route groups add no path segment. */
+function staticRoutes(dir = APP, prefix = "") {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isFile() && /^page\.(tsx|ts|jsx|js|mdx)$/.test(entry.name)) out.push(prefix || "/");
+    if (!entry.isDirectory() || entry.name.startsWith("_") || entry.name.startsWith("[")) continue;
+    out.push(...staticRoutes(path.join(dir, entry.name), /^\(.*\)$/.test(entry.name) ? prefix : `${prefix}/${entry.name}`));
+  }
+  return out;
+}
+
 async function routes() {
-  const list = ["/", "/about", "/research/cross-day-decoding", "/research/shared-variability", "/research/3d-vision", "/research/spike-sorting", "/tool", "/projects", "/experiments", "/demo", "/documentation", "/glossary"];
+  const list = staticRoutes().sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)));
   try {
     const [project] = await getJson("/api/projects");
     if (project) {
@@ -87,11 +106,19 @@ function measure() {
   // ancestors only for decorative content: clipped text or controls are content cut off.
   // `from` is the first box that can clip: the parent of an element, or the element that
   // holds a text run.
+  // Screen-reader-only text: clipped to nothing on purpose (Tailwind's sr-only and the usual
+  // variants), so its text run may extend past its 1px box without being visible content.
+  const clippedAway = (a, cs) => {
+    if (cs.clip === "rect(0px, 0px, 0px, 0px)" || cs.clipPath === "inset(50%)") return true;
+    const r = a.getBoundingClientRect();
+    return (cs.overflowX === "hidden" || cs.overflowX === "clip") && r.width <= 1 && r.height <= 1;
+  };
+
   function visibleSpan(el, from, left, right) {
     let invisible = false;
     for (let a = from; a && a !== document.body; a = a.parentElement) {
       const cs = getComputedStyle(a);
-      if (cs.opacity === "0" || cs.visibility === "hidden") invisible = true;
+      if (cs.opacity === "0" || cs.visibility === "hidden" || clippedAway(a, cs)) invisible = true;
       const ox = cs.overflowX;
       const clips = ox === "hidden" || ox === "clip";
       if (ox === "auto" || ox === "scroll" || (clips && (decorative(el) || cs.textOverflow === "ellipsis"))) {
