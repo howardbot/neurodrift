@@ -34,7 +34,7 @@ const VMAX = 1.3;
 const HIT_RADIUS = 0.13;
 
 export const DECODER_STYLE: Record<DecoderKind, { label: string; dot: string; stroke: string; text: string; bar: string }> = {
-  pv: { label: "Population vector", dot: "fill-amber-500", stroke: "stroke-amber-500", text: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500" },
+  pv: { label: "Population vector", dot: "fill-amber-500", stroke: "stroke-amber-500", text: "text-amber-700 dark:text-amber-400", bar: "bg-amber-500" },
   kalman: { label: "Kalman filter", dot: "fill-accent-600 dark:fill-accent-300", stroke: "stroke-accent-600 dark:stroke-accent-300", text: "text-accent-600 dark:text-accent-300", bar: "bg-accent-600 dark:bg-accent-300" },
   mlp: { label: "Neural network", dot: "fill-violet-500", stroke: "stroke-violet-500", text: "text-violet-600 dark:text-violet-400", bar: "bg-violet-500" },
 };

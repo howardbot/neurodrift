@@ -160,7 +160,7 @@ export function Contents() {
             <ol className="mt-3 space-y-1.5 text-sm">
               {IDEAS.filter((i) => i.part === part.id).map((i) => (
                 <li key={i.slug} className="flex gap-2.5">
-                  <span className="mt-0.5 font-mono text-xs text-zinc-400">{pad(i.n)}</span>
+                  <span className="mt-0.5 font-mono text-xs text-zinc-500">{pad(i.n)}</span>
                   <a href={`#${i.slug}`} className="text-zinc-700 hover:text-accent-600 dark:text-zinc-300 dark:hover:text-accent-300">
                     {i.short}
                   </a>

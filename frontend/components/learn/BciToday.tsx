@@ -125,7 +125,7 @@ export function Dilemmas() {
         const pick = picks[d.id];
         return (
           <div key={d.id} className={`card p-4 ${i === BCI_DILEMMAS.length - 1 && BCI_DILEMMAS.length % 2 ? "md:col-span-2" : ""}`}>
-            <div className="font-mono text-xs text-zinc-400">0{i + 1}</div>
+            <div className="font-mono text-xs text-zinc-500">0{i + 1}</div>
             <p className="mt-1 font-medium leading-snug text-zinc-900 dark:text-zinc-100">{d.question}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {d.options.map((o, k) => (
