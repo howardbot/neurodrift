@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
         source: "/research/marmoset/:file([^/]+\\.[0-9a-f]{10}\\.webp)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // The 3D brain (scripts/brain3d_codec.py): brain-v2.<10 hex>.bin.gz, named after its content.
+        source: "/brain3d/:file(brain-v\\d+\\.[0-9a-f]{10}\\.bin\\.gz)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };

@@ -1,4 +1,5 @@
-brain-v1.bin: the 3D brain on /learn/brain-map, made by scripts/make-brain-3d.py.
+brain-v2.<hash>.bin.gz: the 3D brain on /learn/brain-map, made by scripts/make-brain-3d.py
+and stored by scripts/brain3d_codec.py.
 
 Surfaces are derived from the MNI ICBM 2009c nonlinear symmetric template:
 

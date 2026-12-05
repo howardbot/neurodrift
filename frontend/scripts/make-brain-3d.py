@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Builds public/brain3d/brain-v1.bin, the 3D brain on /learn/brain-map. Run by hand; never at
-build or run time.
+"""Builds public/brain3d/brain-v2.<hash>.bin.gz, the 3D brain on /learn/brain-map, and
+lib/brain3dAsset.ts, which names it. Run by hand; never at build or run time. The meshes are
+stored by brain3d_codec.py (format version 2), which checks its output before writing it.
 
     python3 scripts/make-brain-3d.py path/to/CerebrA-folder
 
@@ -33,8 +34,9 @@ import numpy as np
 from scipy import ndimage, sparse
 from skimage.measure import marching_cubes
 
+import brain3d_codec
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public" / "brain3d" / "brain-v1.bin"
 SCALE = 0.02  # millimetres per int16 step
 
 # CerebrA ids: right hemisphere 1-51, left = right + 51.
@@ -277,12 +279,13 @@ def main() -> None:
         "source": "CerebrA (Manera et al. 2020, CC0) on the MNI ICBM 2009c symmetric template.",
         "notice": "Template: Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University.",
     }
+    # The meshes above are laid out as format version 1; the codec re-reads them from that
+    # layout and writes the compact version 2 file.
     head = json.dumps(header, separators=(",", ":")).encode()
     head += b" " * ((-len(head)) % 4)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "wb") as f:
-        f.write(b"BR3D" + struct.pack("<I", len(head)) + head + b"".join(blobs))
-    print(f"wrote {OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.2f} MB")
+    v1 = b"BR3D" + struct.pack("<I", len(head)) + head + b"".join(blobs)
+    out = brain3d_codec.write(*brain3d_codec.read_v1(v1))
+    print(f"wrote {out.relative_to(ROOT)}: {out.stat().st_size / 1e6:.2f} MB (version 1 layout: {len(v1) / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":

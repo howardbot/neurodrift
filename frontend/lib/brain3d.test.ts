@@ -1,12 +1,16 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { BCI_SITES } from "@/content/bciToday";
 import { BRAIN_AREAS, BRAIN_ROUTES } from "@/content/learn";
-import { areaAnchor, nearestVertex, parseBrain3D, type Brain3DMesh } from "@/lib/brain3d";
+import { areaAnchor, gunzipIfNeeded, nearestVertex, parseBrain3D, type Brain3DMesh } from "@/lib/brain3d";
+import { BRAIN3D_FILE } from "@/lib/brain3dAsset";
 
-const file = readFileSync(path.join(__dirname, "../public/brain3d/brain-v1.bin"));
-const brain = parseBrain3D(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+const folder = path.join(__dirname, "../public/brain3d");
+const file = readFileSync(path.join(folder, BRAIN3D_FILE));
+// The same path as the browser: gzip bytes in, decoded model out.
+const brain = parseBrain3D(await gunzipIfNeeded(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)));
 const mesh = (name: string) => brain.meshes.find((m) => m.info.name === name)!;
 const left = mesh("cortex-left");
 const right = mesh("cortex-right");
@@ -15,6 +19,30 @@ const count = (m: Brain3DMesh, id: string) => m.area!.filter((a) => a === idx(id
 const dist = (m: Brain3DMesh, i: number, p: number[]) => Math.hypot(m.positions[3 * i]! - p[0]!, m.positions[3 * i + 1]! - p[1]!, m.positions[3 * i + 2]! - p[2]!);
 
 describe("3D brain model", () => {
+  it("is the one file in public/brain3d, named after its content so it can be cached forever", () => {
+    expect(BRAIN3D_FILE).toBe(`brain-v2.${createHash("sha256").update(file).digest("hex").slice(0, 10)}.bin.gz`);
+    expect(readdirSync(folder).filter((f) => f.startsWith("brain-"))).toEqual([BRAIN3D_FILE]);
+  });
+
+  it("decodes to the meshes it was built from", () => {
+    // scripts/brain3d_codec.py records, from the original meshes, each mesh's position sums
+    // (unchanged by reordering vertices) and signed volume (unchanged by reordering triangles,
+    // but not by flipping one, moving a vertex or mixing up indices).
+    const { scale } = brain.header;
+    for (const m of brain.meshes) {
+      const q = Array.from(m.positions, (x) => Math.round(x / scale));
+      const sum = [0, 0, 0];
+      q.forEach((x, i) => (sum[i % 3]! += x));
+      expect(sum, m.info.name).toEqual(m.info.check.sum);
+      let six = 0;
+      for (let t = 0; t < m.indices.length; t += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => [0, 1, 2].map((axis) => q[3 * m.indices[t + k]! + axis]! * scale)) as number[][];
+        six += a![0]! * (b![1]! * c![2]! - b![2]! * c![1]!) + a![1]! * (b![2]! * c![0]! - b![0]! * c![2]!) + a![2]! * (b![0]! * c![1]! - b![1]! * c![0]!);
+      }
+      expect(Math.abs(six / 6 - m.info.check.volume), m.info.name).toBeLessThan(Math.abs(m.info.check.volume) * 1e-9 + 1e-6);
+    }
+  });
+
   it("uses the brain map's areas, in order", () => {
     expect(brain.header.areas).toEqual(BRAIN_AREAS.map((a) => a.id));
   });

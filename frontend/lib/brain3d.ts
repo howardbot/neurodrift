@@ -1,6 +1,7 @@
-// The 3D brain on /learn/brain-map: reading public/brain3d/brain-v1.bin (made by
-// scripts/make-brain-3d.py) and the geometry the viewer needs. Coordinates are MNI millimetres:
-// x to the right, y to the front, z up.
+// The 3D brain on /learn/brain-map: reading public/brain3d/brain-v2.<hash>.bin.gz (made by
+// scripts/make-brain-3d.py, stored by scripts/brain3d_codec.py; lib/brain3dAsset.ts names the
+// file) and the geometry the viewer needs. Coordinates are MNI millimetres: x to the right,
+// y to the front, z up.
 
 export type Vec3 = [number, number, number];
 
@@ -18,6 +19,8 @@ export interface Brain3DMeshInfo {
   area?: number;
   lobe?: number;
   body?: number;
+  /** Written from the original mesh: position sums (int16 steps) and signed volume (mm³). */
+  check: { sum: Vec3; volume: number };
 }
 
 export interface Brain3DHeader {
@@ -46,25 +49,49 @@ export interface Brain3D {
   meshes: Brain3DMesh[];
 }
 
+/** The file's bytes, gunzipped unless something on the way (a server or proxy) already did. */
+export async function gunzipIfNeeded(bytes: ArrayBuffer): Promise<ArrayBuffer> {
+  const head = new Uint8Array(bytes, 0, 2);
+  if (head[0] !== 0x1f || head[1] !== 0x8b) return bytes;
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+
+/**
+ * Reads a version 2 file (see scripts/brain3d_codec.py). Each mesh stores its positions as
+ * per-axis differences from the previous vertex and its triangle indices as distances below the
+ * highest vertex number used so far, every 16-bit array split into low bytes then high bytes.
+ */
 export function parseBrain3D(buf: ArrayBuffer): Brain3D {
   const magic = new TextDecoder().decode(new Uint8Array(buf, 0, 4));
   if (magic !== "BR3D") throw new Error("Not a brain3d file");
   const headLength = new DataView(buf).getUint32(4, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, headLength))) as Brain3DHeader;
+  if (header.version !== 2) throw new Error(`Unsupported brain3d version ${header.version}`);
   const base = 8 + headLength;
   const meshes = header.meshes.map((info) => {
-    const q = new Int16Array(buf, base + info.positions, info.vertices * 3);
-    const positions = new Float32Array(q.length);
-    for (let i = 0; i < q.length; i++) positions[i] = q[i]! * header.scale;
-    const bytes = (at?: number) => (at === undefined ? undefined : new Uint8Array(buf, base + at, info.vertices));
-    return {
-      info,
-      positions,
-      indices: new Uint16Array(buf, base + info.indices, info.triangles * 3),
-      area: bytes(info.area),
-      lobe: bytes(info.lobe),
-      body: bytes(info.body),
-    };
+    const v = info.vertices;
+    const planes = new Uint8Array(buf, base + info.positions, 6 * v);
+    const positions = new Float32Array(3 * v);
+    for (let axis = 0; axis < 3; axis++) {
+      const lo = 2 * v * axis;
+      let value = 0;
+      for (let i = 0; i < v; i++) {
+        // Sign-extend the 16-bit difference, add it and wrap like int16, as it was encoded.
+        value = ((value + (((planes[lo + i]! | (planes[lo + v + i]! << 8)) << 16) >> 16)) << 16) >> 16;
+        positions[3 * i + axis] = value * header.scale;
+      }
+    }
+    const n = 3 * info.triangles;
+    const codes = new Uint8Array(buf, base + info.indices, 2 * n);
+    const indices = new Uint16Array(n);
+    let highWater = 0;
+    for (let j = 0; j < n; j++) {
+      const code = codes[j]! | (codes[n + j]! << 8);
+      indices[j] = highWater - code;
+      if (code === 0) highWater++;
+    }
+    const bytes = (at?: number) => (at === undefined ? undefined : new Uint8Array(buf, base + at, v));
+    return { info, positions, indices, area: bytes(info.area), lobe: bytes(info.lobe), body: bytes(info.body) };
   });
   return { header, meshes };
 }
