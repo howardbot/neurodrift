@@ -23,7 +23,7 @@ export default function FamilyTreeGuide() {
         <p>
           Here are {TREE_PEOPLE.length - 1} people from computational neuroscience and{" "}
           <Term id="brain-computer-interface">brain–computer interfaces</Term>, joined by {TREE_LINKS.length} mentoring links and{" "}
-          {TREE_PAPERS.length} papers that people from different branches wrote together. Each person has a row; time runs from left to right.
+          {TREE_PAPERS.length} papers written together. Each person has a row; time runs from left to right.
           Click anyone to light up who trained them, whom they trained and whom they published with, or ask how two people are connected.
         </p>
       </Section>
@@ -86,8 +86,8 @@ export default function FamilyTreeGuide() {
           Before neuroscience I worked with Hui Ma on reinforcement-learning control.
         </p>
         <p>
-          The orange lines show where those branches meet the rest of the field: Hatsopoulos published with Liam Paninski and Sliman Bensmaia, and
-          Bradley with Richard Andersen, of the Mountcastle family. The branches match the kinds of work on this site:{" "}
+          The orange lines show where those branches meet the rest of the field: Hatsopoulos published with Sliman Bensmaia, and Bradley with
+          Richard Andersen, of the Mountcastle family. The branches match the kinds of work on this site:{" "}
           <Link href="/research/cross-day-decoding" className={linkClass}>
             decoding movement
           </Link>
