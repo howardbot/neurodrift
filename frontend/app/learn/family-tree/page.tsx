@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FamilyTree } from "@/components/learn/FamilyTree";
 import { GuideHero, NextGuide, Timeline } from "@/components/learn/GuideBits";
 import { Callout, Figure, Section, Steps, Term } from "@/components/showcase/Story";
-import { BCI_TIMELINE, TREE_LINKS, TREE_PEOPLE, guideBySlug } from "@/content/learn";
+import { BCI_TIMELINE, TREE_LINKS, TREE_PAPERS, TREE_PEOPLE, guideBySlug } from "@/content/learn";
 
 const guide = guideBySlug("family-tree");
 export const metadata = { title: "Family tree", description: guide.hook };
@@ -22,8 +22,9 @@ export default function FamilyTreeGuide() {
         </p>
         <p>
           Here are {TREE_PEOPLE.length - 1} people from computational neuroscience and{" "}
-          <Term id="brain-computer-interface">brain–computer interfaces</Term>, joined by {TREE_LINKS.length} mentoring links. Click anyone to
-          light up their lineage, or ask how two people are connected.
+          <Term id="brain-computer-interface">brain–computer interfaces</Term>, joined by {TREE_LINKS.length} mentoring links and{" "}
+          {TREE_PAPERS.length} papers that people from different branches wrote together. Each person has a row; time runs from left to right.
+          Click anyone to light up who trained them, whom they trained and whom they published with, or ask how two people are connected.
         </p>
       </Section>
 
@@ -31,8 +32,11 @@ export default function FamilyTreeGuide() {
         label="Interactive · family tree"
         caption={
           <>
-            A selected, simplified slice of a much larger family: most people here had more mentors and many more trainees than shown. Rows show
-            roughly when each person trained. Each link was checked against CVs, lab and university pages, memoirs, Wikipedia,{" "}
+            An arrow runs from mentor to trainee at the year the training began (solid: PhD, dashed: postdoc, dotted: research training). An
+            orange line joins the people who wrote a paper together (◆), at the year it came out. Mentors and trainees nearly always publish
+            together, so each paper shown also brings together people who did not train each other: partners, co-advisors or collaborating
+            labs. A selected, simplified slice of a much larger family. Each link was
+            checked against CVs, lab and university pages, memoirs, Wikipedia,{" "}
             <a href="https://neurotree.org" className="underline hover:text-accent-600" target="_blank" rel="noreferrer">
               Neurotree
             </a>{" "}
@@ -40,7 +44,7 @@ export default function FamilyTreeGuide() {
             <a href="https://mathgenealogy.org" className="underline hover:text-accent-600" target="_blank" rel="noreferrer">
               Mathematics Genealogy Project
             </a>
-            .
+            , and each paper against its publisher&apos;s record.
           </>
         }
       >
@@ -60,7 +64,7 @@ export default function FamilyTreeGuide() {
             },
             {
               title: "Many BCI labs are cousins",
-              body: "Krishna Shenoy trained with Richard Andersen, who trained with Mountcastle and Michael Merzenich. Mark Churchland and Byron Yu were both in Shenoy's lab. Turn on famous partnerships to see how branches that look separate worked together.",
+              body: "Krishna Shenoy trained with Richard Andersen, who trained with Mountcastle and Michael Merzenich. Mark Churchland and Byron Yu were both in Shenoy's lab. The orange lines show branches that look separate working together: BrainGate papers join Donoghue's and Shenoy's labs, and a speech BCI joins Karunesh Ganguly with Edward Chang, Merzenich's former student.",
             },
           ]}
         />
@@ -75,13 +79,15 @@ export default function FamilyTreeGuide() {
 
       <Section eyebrow="My branch" title="Where I fit in">
         <p>
-          I work with three labs, so I have three academic parents on this map. Nicholas Hatsopoulos trained with Gilles Laurent and then John
-          Donoghue, whose BrainGate team put the first Utah arrays in people. Ari Rosenberg trained with Dora Angelaki, who studies how the senses
-          combine. Aviad Hai trained with Micha Spira, who builds interfaces between neurons and electronics, and with Alan Jasanoff, who makes
-          brain activity visible in MRI.
+          I have trained in four labs, so I have four academic parents on this map. Nicholas Hatsopoulos trained with Gilles Laurent and then John
+          Donoghue, whose BrainGate team put the first Utah arrays in people. Ari Rosenberg did his PhD with David Bradley, who studied how we see 3D
+          shape from motion, and then trained with Dora Angelaki, who studies how the senses combine. Aviad Hai did his PhD with Micha Spira and Joseph
+          Shappir, who built electrodes that record from inside neurons, and then trained with Alan Jasanoff, who makes brain activity visible in MRI.
+          Before neuroscience I worked with Hui Ma on reinforcement-learning control.
         </p>
         <p>
-          Those three branches match the three kinds of work on this site:{" "}
+          The orange lines show where those branches meet the rest of the field: Hatsopoulos published with Liam Paninski and Sliman Bensmaia, and
+          Bradley with Richard Andersen, of the Mountcastle family. The branches match the kinds of work on this site:{" "}
           <Link href="/research/cross-day-decoding" className={linkClass}>
             decoding movement
           </Link>

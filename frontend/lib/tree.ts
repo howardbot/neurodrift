@@ -1,85 +1,25 @@
-import { TREE_LINKS, TREE_PEOPLE, TREE_TIES, type TreeLink, type TreePerson } from "@/content/learn";
+import { TREE_LINKS, TREE_PAPERS, TREE_PEOPLE, type TreeLink, type TreePaper } from "@/content/learn";
 
-// Geometry and graph helpers for the academic family tree (/learn/family-tree).
+// Layout and graph helpers for the academic family timeline (/learn/family-tree): one row per
+// person, time running left to right. A mentoring link is drawn at the year the training
+// began, from the mentor's row to the trainee's; a paper joins its authors' rows at the year
+// it was published.
 
-export const NODE_W = 92;
-export const NODE_H = 30;
-export const ROW_H = 78;
-export const TOP = 26;
+export const YEAR_FROM = 1925;
+export const YEAR_TO = 2030;
+export const NAME_W = 184;
+export const AXIS_H = 28;
+export const FOOT_H = 26;
+export const LANE_H = 22;
+export const HEAD_H = 30;
+export const FAMILY_GAP = 6;
+/** The plot never gets narrower than this; below it the plot scrolls sideways. */
+export const MIN_PLOT_W = 620;
+const PAD_L = 14;
+const PAD_R = 22;
 
 export const personById = new Map(TREE_PEOPLE.map((p) => [p.id, p]));
-
-export function nodeY(row: number): number {
-  return TOP + row * ROW_H + ROW_H / 2;
-}
-
-export const TREE_WIDTH = Math.max(...TREE_PEOPLE.map((p) => p.x)) + NODE_W / 2 + 14;
-
-/** Mentor (top) to trainee (bottom): leaves and arrives vertically, straight in between. */
-export function linkPath(link: Pick<TreeLink, "from" | "to">): string {
-  const a = personById.get(link.from)!;
-  const b = personById.get(link.to)!;
-  const x0 = a.x;
-  const y0 = nodeY(a.row) + NODE_H / 2;
-  const x1 = b.x;
-  const y1 = nodeY(b.row) - NODE_H / 2;
-  const k = Math.min((y1 - y0) / 2, 30);
-  return `M${x0} ${y0} C${x0} ${y0 + k}, ${x1} ${y1 - k}, ${x1} ${y1}`;
-}
-
-/** Partnerships: a shallow arc between the two people's sides or tops. */
-export function tiePath(aId: string, bId: string): string {
-  const [a, b] = [personById.get(aId)!, personById.get(bId)!].sort((p, q) => p.x - q.x) as [TreePerson, TreePerson];
-  const ya = nodeY(a.row);
-  const yb = nodeY(b.row);
-  if (a.row === b.row) {
-    const y = ya - NODE_H / 2;
-    const mid = (a.x + b.x) / 2;
-    return `M${a.x} ${y} Q${mid} ${y - 30}, ${b.x} ${y}`;
-  }
-  const x0 = a.x + NODE_W / 2;
-  const x1 = b.x - NODE_W / 2;
-  const bow = Math.min(60, Math.abs(x1 - x0) / 3);
-  return `M${x0} ${ya} C${x0 + bow} ${ya}, ${x1 - bow} ${yb}, ${x1} ${yb}`;
-}
-
-/** Points along a cubic Bézier path "M x y C x y, x y, x y" (as built above). */
-export function sampleCubic(d: string, n = 60): [number, number][] {
-  const v = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
-  const [x0, y0, x1, y1, x2, y2, x3, y3] = v as [number, number, number, number, number, number, number, number];
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    const u = 1 - t;
-    return [
-      u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
-      u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
-    ];
-  });
-}
-
-/** People whose box a mentorship line passes through (other than its two ends). */
-export function linkCollisions(pad = 4): { link: string; person: string }[] {
-  const out: { link: string; person: string }[] = [];
-  for (const l of TREE_LINKS) {
-    const pts = sampleCubic(linkPath(l));
-    for (const p of TREE_PEOPLE) {
-      if (p.id === l.from || p.id === l.to) continue;
-      const cy = nodeY(p.row);
-      const hit = pts.some(([x, y]) => Math.abs(x - p.x) < NODE_W / 2 + pad && Math.abs(y - cy) < NODE_H / 2 + pad);
-      if (hit) out.push({ link: `${l.from}→${l.to}`, person: p.id });
-    }
-  }
-  return out;
-}
-
-/** Pairs of people in the same row whose boxes are closer than `gap`. */
-export function crowdedPairs(gap = 8): string[] {
-  const out: string[] = [];
-  for (const a of TREE_PEOPLE)
-    for (const b of TREE_PEOPLE)
-      if (a.id < b.id && a.row === b.row && Math.abs(a.x - b.x) < NODE_W + gap) out.push(`${a.id}/${b.id}`);
-  return out;
-}
+const order = new Map(TREE_PEOPLE.map((p, i) => [p.id, i]));
 
 export function mentorsOf(id: string): TreeLink[] {
   return TREE_LINKS.filter((l) => l.to === id);
@@ -87,6 +27,18 @@ export function mentorsOf(id: string): TreeLink[] {
 
 export function traineesOf(id: string): TreeLink[] {
   return TREE_LINKS.filter((l) => l.from === id);
+}
+
+export function papersOf(id: string): TreePaper[] {
+  return TREE_PAPERS.filter((p) => p.authors.includes(id));
+}
+
+/** People who share at least one paper with `id`, each with the papers they share. */
+export function coauthorsOf(id: string): Map<string, TreePaper[]> {
+  const out = new Map<string, TreePaper[]>();
+  for (const paper of papersOf(id))
+    for (const a of paper.authors) if (a !== id) out.set(a, [...(out.get(a) ?? []), paper]);
+  return out;
 }
 
 function walk(start: string, next: (id: string) => string[]): Set<string> {
@@ -103,12 +55,12 @@ function walk(start: string, next: (id: string) => string[]): Set<string> {
   return seen;
 }
 
-/** Everyone above a person in the tree (their mentors, their mentors' mentors, …). */
+/** Everyone a person trained with, and everyone they trained with, and so on. */
 export function ancestors(id: string): Set<string> {
   return walk(id, (n) => mentorsOf(n).map((l) => l.from));
 }
 
-/** Everyone below a person in the tree. */
+/** Everyone a person trained, and everyone those people trained, and so on. */
 export function descendants(id: string): Set<string> {
   return walk(id, (n) => traineesOf(n).map((l) => l.to));
 }
@@ -119,17 +71,132 @@ export function generationsUp(id: string): number {
   return ms.length ? 1 + Math.max(...ms.map((l) => generationsUp(l.from))) : 0;
 }
 
+/** Mentoring links on the chains through a person: up to their ancestors and down to their descendants. */
+export function lineageLinks(id: string): Set<TreeLink> {
+  const up = ancestors(id);
+  const down = descendants(id);
+  const out = new Set<TreeLink>();
+  for (const l of TREE_LINKS) {
+    if ((l.to === id || up.has(l.to)) && up.has(l.from)) out.add(l);
+    if ((l.from === id || down.has(l.from)) && down.has(l.to)) out.add(l);
+  }
+  return out;
+}
+
+/** First year a person appears on the map: their first link or paper. */
+export function firstYear(id: string): number {
+  const years = [...TREE_LINKS.filter((l) => l.from === id || l.to === id).map((l) => l.year), ...papersOf(id).map((p) => p.year)];
+  return Math.min(...years);
+}
+
+// --- Row layout --------------------------------------------------------------------------
+
+/** The mentor a person is drawn under: a PhD advisor if there is one, else the earliest mentor. */
+export function primaryMentor(id: string): string | undefined {
+  const links = mentorsOf(id).sort(
+    (a, b) => Number(b.kind === "phd") - Number(a.kind === "phd") || a.year - b.year || order.get(a.from)! - order.get(b.from)!,
+  );
+  return links[0]?.from;
+}
+
+export type TreeRow =
+  | { kind: "heading"; label: string; y: number; h: number }
+  | { kind: "person"; id: string; y: number; h: number; zebra: boolean; familyStart: boolean };
+
+export const ME = "qin";
+const MY_LABS = new Set(mentorsOf(ME).map((l) => l.from));
+
+function layout(): { rows: TreeRow[]; height: number } {
+  const children = new Map<string, string[]>();
+  const roots: string[] = [];
+  for (const p of TREE_PEOPLE) {
+    if (p.id === ME) continue;
+    const m = primaryMentor(p.id);
+    if (m) children.set(m, [...(children.get(m) ?? []), p.id]);
+    else roots.push(p.id);
+  }
+  const linkYear = (id: string) => mentorsOf(id).find((l) => l.from === primaryMentor(id))!.year;
+  for (const list of children.values()) list.sort((a, b) => linkYear(a) - linkYear(b) || order.get(a)! - order.get(b)!);
+
+  const family = (root: string): string[] => [root, ...(children.get(root) ?? []).flatMap(family)];
+  const mine = ancestors(ME);
+  const byFirst = (a: string, b: string) => firstYear(a) - firstYear(b) || order.get(a)! - order.get(b)!;
+  const myRoots = roots.filter((r) => mine.has(r)).sort(byFirst);
+  const otherRoots = roots.filter((r) => !mine.has(r)).sort(byFirst);
+
+  const rows: TreeRow[] = [];
+  let y = AXIS_H;
+  let zebra = false;
+  const heading = (label: string) => {
+    rows.push({ kind: "heading", label, y, h: HEAD_H });
+    y += HEAD_H;
+  };
+  const block = (rootIds: string[]) => {
+    rootIds.forEach((root, i) => {
+      if (i > 0) y += FAMILY_GAP;
+      family(root).forEach((id, j) => {
+        rows.push({ kind: "person", id, y, h: LANE_H, zebra, familyStart: j === 0 });
+        zebra = !zebra;
+        y += LANE_H;
+      });
+    });
+  };
+  heading("My branch: four labs and the people who trained them");
+  block(myRoots);
+  rows.push({ kind: "person", id: ME, y, h: LANE_H, zebra, familyStart: true });
+  y += LANE_H;
+  zebra = false;
+  heading("The wider family");
+  block(otherRoots);
+  return { rows, height: y + FOOT_H };
+}
+
+export const TREE_LAYOUT = layout();
+
+/** Vertical centre of a person's row. */
+export const rowY = new Map(
+  TREE_LAYOUT.rows.flatMap((r) => (r.kind === "person" ? [[r.id, r.y + r.h / 2] as const] : [])),
+);
+
+export function isMyLab(id: string): boolean {
+  return MY_LABS.has(id);
+}
+
+// --- Time axis ---------------------------------------------------------------------------
+
+export function xOf(year: number, width: number): number {
+  return PAD_L + ((year - YEAR_FROM) / (YEAR_TO - YEAR_FROM)) * (width - PAD_L - PAD_R);
+}
+
+export const DECADES = Array.from({ length: Math.floor((YEAR_TO - YEAR_FROM) / 10) + 1 }, (_, i) => Math.ceil(YEAR_FROM / 10) * 10 + i * 10).filter(
+  (y) => y <= YEAR_TO,
+);
+
+/**
+ * Small sideways nudges (px) for links and papers that fall in the same year, so their
+ * vertical lines sit side by side instead of on top of each other.
+ */
+export const eventNudge: Map<TreeLink | TreePaper, number> = (() => {
+  const byYear = new Map<number, (TreeLink | TreePaper)[]>();
+  for (const e of [...TREE_LINKS, ...TREE_PAPERS]) byYear.set(e.year, [...(byYear.get(e.year) ?? []), e]);
+  const out = new Map<TreeLink | TreePaper, number>();
+  for (const list of byYear.values()) list.forEach((e, i) => out.set(e, (i - (list.length - 1) / 2) * 5));
+  return out;
+})();
+
+// --- Connections -------------------------------------------------------------------------
+
 export interface PathStep {
   from: string;
   to: string;
-  /** How the two are connected, phrased from `from` to `to`. */
-  how: string;
-  kind: "mentor" | "trainee" | "tie";
+  kind: "mentor" | "trainee" | "paper";
+  link?: TreeLink;
+  paper?: TreePaper;
 }
 
 /**
- * Shortest chain between two people, through mentorships and (slightly less preferred)
- * famous partnerships. Returns null when this slice of the tree does not connect them.
+ * Shortest chain between two people, through mentoring links and (slightly less preferred)
+ * shared papers. Returns null when this slice of the map does not connect them.
  */
 export function connection(a: string, b: string): PathStep[] | null {
   if (a === b) return [];
@@ -137,13 +204,11 @@ export function connection(a: string, b: string): PathStep[] | null {
   const adj = new Map<string, Edge[]>();
   const add = (x: string, e: Edge) => adj.set(x, [...(adj.get(x) ?? []), e]);
   for (const l of TREE_LINKS) {
-    add(l.from, { to: l.to, w: 1, step: { from: l.from, to: l.to, kind: "trainee", how: "mentored" } });
-    add(l.to, { to: l.from, w: 1, step: { from: l.to, to: l.from, kind: "mentor", how: "trained with" } });
+    add(l.from, { to: l.to, w: 1, step: { from: l.from, to: l.to, kind: "trainee", link: l } });
+    add(l.to, { to: l.from, w: 1, step: { from: l.to, to: l.from, kind: "mentor", link: l } });
   }
-  for (const t of TREE_TIES) {
-    add(t.a, { to: t.b, w: 1.25, step: { from: t.a, to: t.b, kind: "tie", how: t.what } });
-    add(t.b, { to: t.a, w: 1.25, step: { from: t.b, to: t.a, kind: "tie", how: t.what } });
-  }
+  for (const p of TREE_PAPERS)
+    for (const x of p.authors) for (const y of p.authors) if (x !== y) add(x, { to: y, w: 1.25, step: { from: x, to: y, kind: "paper", paper: p } });
   // Dijkstra on a few dozen nodes: a linear scan for the closest is plenty.
   const dist = new Map<string, number>([[a, 0]]);
   const prev = new Map<string, PathStep>();

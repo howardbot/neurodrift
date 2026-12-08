@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BCI_CHECKED, BCI_DEPTHS, BCI_LANDSCAPE, BCI_SITES, BCI_STAGES } from "@/content/bciToday";
-import { AREA_GROUPS, BRAIN_AREAS, ELECTRODES, GUIDE_GROUPS, GUIDES, SPECIES, TREE_ERAS, TREE_LINKS, TREE_PEOPLE, TREE_TIES } from "@/content/learn";
+import { AREA_GROUPS, BRAIN_AREAS, ELECTRODES, GUIDE_GROUPS, GUIDES, SPECIES, TREE_LINKS, TREE_PAPERS, TREE_PEOPLE } from "@/content/learn";
 import { RESEARCH } from "@/content/research";
-import { ancestors, connection, crowdedPairs, linkCollisions, mentorsOf } from "@/lib/tree";
+import { ME, NAME_W, TREE_LAYOUT, YEAR_FROM, YEAR_TO, ancestors, coauthorsOf, connection, generationsUp, lineageLinks, mentorsOf, primaryMentor } from "@/lib/tree";
 
 describe("field guide content", () => {
   it("has unique guide slugs", () => {
@@ -58,38 +58,85 @@ describe("field guide content", () => {
 });
 
 describe("family tree", () => {
-  it("links only people who are on the tree, mentor above trainee", () => {
-    const people = new Map(TREE_PEOPLE.map((p) => [p.id, p]));
+  const people = new Map(TREE_PEOPLE.map((p) => [p.id, p]));
+
+  it("links and papers join people on the map, at years on the time axis", () => {
     expect(people.size).toBe(TREE_PEOPLE.length);
     for (const l of TREE_LINKS) {
-      expect(people.has(l.from), l.from).toBe(true);
-      expect(people.has(l.to), l.to).toBe(true);
-      expect(people.get(l.to)!.row, `${l.from}→${l.to}`).toBeGreaterThan(people.get(l.from)!.row);
+      expect(people.has(l.from) && people.has(l.to), `${l.from}→${l.to}`).toBe(true);
+      expect(l.year >= YEAR_FROM && l.year <= YEAR_TO, `${l.from}→${l.to} ${l.year}`).toBe(true);
+      if (l.source) expect(l.source.startsWith("https://"), l.source).toBe(true);
     }
-    for (const t of TREE_TIES) expect(people.has(t.a) && people.has(t.b), `${t.a}–${t.b}`).toBe(true);
+    expect(new Set(TREE_LINKS.map((l) => `${l.from}→${l.to}`)).size).toBe(TREE_LINKS.length);
+    expect(new Set(TREE_PAPERS.map((p) => p.id)).size).toBe(TREE_PAPERS.length);
+    for (const p of TREE_PAPERS) {
+      expect(p.authors.length, p.id).toBeGreaterThanOrEqual(2);
+      expect(new Set(p.authors).size, p.id).toBe(p.authors.length);
+      for (const a of p.authors) expect(people.has(a), `${p.id}: ${a}`).toBe(true);
+      expect(p.url.startsWith("https://doi.org/10."), p.id).toBe(true);
+      expect(p.year >= YEAR_FROM && p.year <= YEAR_TO, p.id).toBe(true);
+      // The caption promises every paper joins at least two authors who did not train each other.
+      const trained = (a: string, b: string) => TREE_LINKS.some((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a));
+      const peers = p.authors.some((a, i) => p.authors.slice(i + 1).some((b) => !trained(a, b)));
+      expect(peers, `${p.id} only joins mentors with their trainees`).toBe(true);
+    }
   });
 
-  it("draws no line through anyone's name, and no two names overlap", () => {
-    expect(linkCollisions()).toEqual([]);
-    expect(crowdedPairs()).toEqual([]);
-  });
-
-  it("gives every person a link to someone, and keeps rows within the eras", () => {
+  it("gives everyone a mentor, a trainee or a paper, and nobody trains themselves or before their own training", () => {
     for (const p of TREE_PEOPLE) {
-      expect(TREE_LINKS.some((l) => l.from === p.id || l.to === p.id), p.id).toBe(true);
-      expect(p.row).toBeLessThan(TREE_ERAS.length);
+      const related = TREE_LINKS.some((l) => l.from === p.id || l.to === p.id) || TREE_PAPERS.some((x) => x.authors.includes(p.id));
+      expect(related, p.id).toBe(true);
+    }
+    for (const l of TREE_LINKS) {
+      expect(l.from).not.toBe(l.to);
+      // A mentor cannot be trained by their own trainee (no cycles).
+      expect(ancestors(l.from).has(l.to), `${l.from}→${l.to}`).toBe(false);
+      const ownTraining = mentorsOf(l.from).map((m) => m.year);
+      if (ownTraining.length) expect(l.year, `${l.from}→${l.to}`).toBeGreaterThanOrEqual(Math.min(...ownTraining));
     }
   });
 
-  it("connects me to my three labs and finds chains between branches", () => {
-    expect(mentorsOf("qin").map((l) => l.from).sort()).toEqual(["hai", "hatsopoulos", "rosenberg"]);
-    expect(ancestors("qin").has("donoghue")).toBe(true);
-    const path = connection("qin", "hubel")!;
-    expect(path[0]!.from).toBe("qin");
-    expect(path.at(-1)!.to).toBe("hubel");
-    for (let i = 1; i < path.length; i++) expect(path[i]!.from).toBe(path[i - 1]!.to);
-    expect(connection("qin", "qin")).toEqual([]);
-    expect(connection("qin", "nicolelis")).toBeNull();
+  it("puts every person in one row, names fitting their column, my branch first", () => {
+    const rows = TREE_LAYOUT.rows.flatMap((r) => (r.kind === "person" ? [r] : []));
+    expect(rows.map((r) => r.id).sort()).toEqual(TREE_PEOPLE.map((p) => p.id).sort());
+    for (let i = 1; i < TREE_LAYOUT.rows.length; i++) expect(TREE_LAYOUT.rows[i]!.y).toBeGreaterThanOrEqual(TREE_LAYOUT.rows[i - 1]!.y + TREE_LAYOUT.rows[i - 1]!.h);
+    // 12.5px system text averages about 6.3px a character; allow 6.6 plus padding and a prize star.
+    // (The browser check in the PR measures the real widths.)
+    for (const p of TREE_PEOPLE) expect(p.name.length * 6.6 + 28, p.name).toBeLessThanOrEqual(NAME_W);
+    const order = rows.map((r) => r.id);
+    const myBranch = [...ancestors(ME)];
+    const lastOfMine = Math.max(...myBranch.map((id) => order.indexOf(id)));
+    expect(order.indexOf(ME)).toBe(lastOfMine + 1);
+    // Each trainee is drawn after the mentor they are placed under.
+    for (const p of TREE_PEOPLE) {
+      const m = primaryMentor(p.id);
+      if (m && p.id !== ME) expect(order.indexOf(m), p.id).toBeLessThan(order.indexOf(p.id));
+    }
+  });
+
+  it("connects me to my four labs and their teachers", () => {
+    expect(mentorsOf(ME).map((l) => l.from).sort()).toEqual(["hai", "hatsopoulos", "huima", "rosenberg"]);
+    const mine = ancestors(ME);
+    for (const id of ["donoghue", "laurent", "bradley", "angelaki", "spira", "shappir", "jasanoff", "ebner", "burrows", "henn", "hess"]) expect(mine.has(id), id).toBe(true);
+    expect(generationsUp(ME)).toBe(3);
+    expect([...lineageLinks(ME)].every((l) => mine.has(l.from) && (mine.has(l.to) || l.to === ME))).toBe(true);
+    expect([...coauthorsOf("hatsopoulos").keys()].sort()).toEqual(["bensmaia", "donoghue", "paninski"]);
+  });
+
+  it("finds chains between branches through mentors and shared papers", () => {
+    const check = (a: string, b: string) => {
+      const path = connection(a, b)!;
+      expect(path, `${a}→${b}`).not.toBeNull();
+      expect(path[0]!.from).toBe(a);
+      expect(path.at(-1)!.to).toBe(b);
+      for (let i = 1; i < path.length; i++) expect(path[i]!.from).toBe(path[i - 1]!.to);
+      for (const s of path) expect(Boolean(s.link) !== Boolean(s.paper)).toBe(true);
+      return path;
+    };
+    check(ME, "hubel");
+    // Papers join branches that no mentoring link does.
+    expect(check(ME, "nicolelis").some((s) => s.paper)).toBe(true);
+    expect(connection(ME, ME)).toEqual([]);
   });
 });
 

@@ -94,7 +94,7 @@ export const GUIDES: Guide[] = [
     slug: "family-tree",
     title: "Who trained whom: a family tree of brain decoders",
     short: "Family tree",
-    hook: "Science is passed down like a family trade. Trace who trained whom, from the Nobel laureates who discovered the synapse to the labs building brain–computer interfaces today, and see where I fit in.",
+    hook: "Science is passed down like a family trade. Trace who trained whom, and who wrote papers together, from the Nobel laureates who discovered the synapse to the labs building brain–computer interfaces today, and see where I fit in.",
     minutes: 7,
     group: "The field",
   },
@@ -634,69 +634,74 @@ export const TREE_THEMES: { id: TreeTheme; label: string }[] = [
 export interface TreePerson {
   id: string;
   name: string;
-  /** Label on the tree (usually the surname). */
-  short: string;
   theme: TreeTheme | "you";
   life?: string;
   where: string;
   knownFor: string;
   honour?: string;
-  /** Layout: era row (TREE_ERAS index) and horizontal centre in the 1100-wide drawing. */
-  row: number;
-  x: number;
 }
 
-/** Rows of the tree: roughly when the people in each row trained. */
-export const TREE_ERAS = ["1880s", "1920s", "1930s–40s", "1950s–60s", "1970s", "1980s", "1990s", "2000s", "2010s–now"];
-
-// A small, simplified slice of a very large family. Each link was checked against a CV,
-// university or lab page, an obituary or memoir, Wikipedia, Neurotree or the Mathematics
-// Genealogy Project. People with no parent here had mentors too; they are just off the map.
+// A small, simplified slice of a very large family. Each mentoring link was checked against
+// a CV, university or lab page, an obituary or memoir, Wikipedia, Neurotree or the
+// Mathematics Genealogy Project; each paper against its publisher record (Crossref). People
+// with no mentor here had mentors too; they are just off the map, or (like Nicholas
+// Hatsopoulos's doctoral advisor) not documented anywhere we could check.
 export const TREE_PEOPLE: TreePerson[] = [
-  { id: "sherrington", name: "Charles Sherrington", short: "Sherrington", theme: "cells", life: "1857–1952", where: "Liverpool and Oxford", knownFor: "Showed how reflexes are built from neurons talking to each other, and named the junction between them: the synapse.", honour: "Nobel Prize 1932", row: 0, x: 225 },
-  { id: "eccles", name: "John Eccles", short: "Eccles", theme: "cells", life: "1903–1997", where: "Sydney, Dunedin and Canberra", knownFor: "Recorded from inside neurons in the spinal cord to show how synapses excite or inhibit the next cell.", honour: "Nobel Prize 1963", row: 1, x: 225 },
-  { id: "bard", name: "Philip Bard", short: "Bard", theme: "cells", life: "1898–1977", where: "Johns Hopkins", knownFor: "Studied how the brain produces emotion (the Cannon–Bard theory) and built the Johns Hopkins physiology department where Mountcastle trained.", row: 1, x: 600 },
-  { id: "kuffler", name: "Stephen Kuffler", short: "Kuffler", theme: "senses", life: "1913–1980", where: "Johns Hopkins, then Harvard", knownFor: "Discovered that retinal cells respond to a spot of light surrounded by darkness (or the reverse), and founded Harvard's neurobiology department.", row: 2, x: 225 },
-  { id: "mountcastle", name: "Vernon Mountcastle", short: "Mountcastle", theme: "senses", life: "1918–2015", where: "Johns Hopkins", knownFor: "Discovered that the cortex is organised in columns of neurons sharing a job, and pioneered recording from awake, behaving monkeys.", row: 2, x: 600 },
-  { id: "rose", name: "Jerzy Rose", short: "Rose", theme: "senses", where: "Johns Hopkins, then UW–Madison", knownFor: "Mapped how the auditory nerve and brain encode the pitch and timing of sounds, much of it at the University of Wisconsin–Madison.", row: 2, x: 700 },
-  { id: "hubel", name: "David Hubel", short: "Hubel", theme: "senses", life: "1926–2013", where: "Johns Hopkins, then Harvard", knownFor: "Found, with Torsten Wiesel, that neurons in visual cortex respond to edges at particular angles. He also built the tungsten microelectrode they used.", honour: "Nobel Prize 1981", row: 3, x: 300 },
-  { id: "wiesel", name: "Torsten Wiesel", short: "Wiesel", theme: "senses", where: "Johns Hopkins, Harvard, then Rockefeller", knownFor: "Worked with David Hubel for over twenty years on how visual cortex is organised and how early experience shapes it.", honour: "Nobel Prize 1981", row: 3, x: 175 },
-  { id: "hopfield", name: "John Hopfield", short: "Hopfield", theme: "computation", where: "Caltech and Princeton", knownFor: "A physicist who showed in 1982 that a network of simple model neurons can store memories as the low points of an energy landscape: the Hopfield network.", honour: "Nobel Prize in Physics 2024", row: 3, x: 525 },
-  { id: "rumelhart", name: "David Rumelhart", short: "Rumelhart", theme: "computation", life: "1942–2011", where: "UC San Diego, then Stanford", knownFor: "Co-led the 'parallel distributed processing' movement and, with Geoffrey Hinton and Ronald Williams, showed in 1986 how networks learn by backpropagation.", row: 3, x: 400 },
-  { id: "merzenich", name: "Michael Merzenich", short: "Merzenich", theme: "senses", where: "UC San Francisco", knownFor: "Showed that the brain's maps of the body and of sound are redrawn by experience, and helped develop the cochlear implant.", honour: "Kavli Prize 2016", row: 3, x: 700 },
-  { id: "ebner", name: "Ford Ebner", short: "Ebner", theme: "senses", where: "Brown, then Vanderbilt", knownFor: "Studied how the touch map in cortex is wired and how it changes with experience.", row: 3, x: 925 },
-  { id: "burrows", name: "Malcolm Burrows", short: "Burrows", theme: "cells", where: "Cambridge", knownFor: "Worked out the neurons that control insect legs, and how locusts and froghoppers make their record-breaking jumps.", row: 3, x: 1025 },
-  { id: "sejnowski", name: "Terry Sejnowski", short: "Sejnowski", theme: "computation", where: "Salk Institute", knownFor: "Invented the Boltzmann machine with Geoffrey Hinton and co-wrote The Computational Brain; a founder of computational neuroscience as a field.", row: 4, x: 250 },
-  { id: "hinton", name: "Geoffrey Hinton", short: "Hinton", theme: "computation", where: "Toronto", knownFor: "A founder of deep learning: backpropagation, Boltzmann machines and the networks behind modern AI.", honour: "Nobel Prize in Physics 2024", row: 4, x: 150 },
-  { id: "georgopoulos", name: "Apostolos Georgopoulos", short: "Georgopoulos", theme: "movement", where: "Johns Hopkins, then Minnesota", knownFor: "Showed that adding up motor-cortex neurons' preferred directions predicts where the arm will move: the population vector behind many brain–computer interfaces.", row: 4, x: 600 },
-  { id: "lisberger", name: "Stephen Lisberger", short: "Lisberger", theme: "movement", where: "UC San Francisco, then Duke", knownFor: "Uses the eyes' smooth tracking of moving targets to study how the brain controls and learns movements.", row: 4, x: 475 },
-  { id: "adelson", name: "Edward Adelson", short: "Adelson", theme: "senses", where: "MIT", knownFor: "Modelled how the brain senses motion, created the famous checker-shadow illusion, and co-invented the GelSight touch sensor for robots.", row: 4, x: 775 },
-  { id: "donoghue", name: "John Donoghue", short: "Donoghue", theme: "movement", where: "Brown", knownFor: "Led BrainGate, whose 2006 study let a man with paralysis move a cursor with a Utah array in his motor cortex, and co-founded Cyberkinetics.", row: 4, x: 950 },
-  { id: "spira", name: "Micha Spira", short: "Spira", theme: "cells", where: "Hebrew University of Jerusalem", knownFor: "Builds interfaces between neurons and electronics, such as gold mushroom-shaped electrodes that cells wrap around.", row: 4, x: 1100 },
-  { id: "chapin", name: "John Chapin", short: "Chapin", theme: "movement", where: "SUNY Downstate", knownFor: "In 1999, with Miguel Nicolelis, showed rats moving a robotic lever directly with neural activity.", row: 4, x: 50 },
-  { id: "jordan", name: "Michael I. Jordan", short: "Jordan", theme: "computation", where: "UC Berkeley", knownFor: "A leading figure in machine learning and statistics, who began with models of how the brain learns and controls movement.", row: 5, x: 400 },
-  { id: "schwartz", name: "Andrew Schwartz", short: "Schwartz", theme: "movement", where: "University of Pittsburgh", knownFor: "His lab let monkeys feed themselves with a robotic arm (2008), and then people with paralysis control robotic arms.", row: 5, x: 600 },
-  { id: "andersen", name: "Richard Andersen", short: "Andersen", theme: "movement", where: "Caltech", knownFor: "Showed that parietal cortex holds plans and intentions, not just sensations, and built brain–computer interfaces that read them.", row: 5, x: 700 },
-  { id: "angelaki", name: "Dora Angelaki", short: "Angelaki", theme: "senses", where: "WashU, Baylor, then NYU", knownFor: "Studies how the brain combines balance, vision and other senses to tell where we are heading.", row: 5, x: 825 },
-  { id: "laurent", name: "Gilles Laurent", short: "Laurent", theme: "cells", where: "Caltech, then Max Planck Institute for Brain Research", knownFor: "Studies how brain circuits compute: smell in locusts, sleep in lizards, camouflage in cuttlefish.", row: 5, x: 1000 },
-  { id: "nicolelis", name: "Miguel Nicolelis", short: "Nicolelis", theme: "movement", where: "Duke", knownFor: "Recorded from many neurons at once to drive robot arms, and led the brain-controlled exoskeleton that kicked off the 2014 World Cup.", row: 6, x: 50 },
-  { id: "dayan", name: "Peter Dayan", short: "Dayan", theme: "computation", where: "Gatsby Unit (UCL), then Max Planck Tübingen", knownFor: "Linked dopamine to the 'prediction errors' of reinforcement learning, and co-wrote the textbook Theoretical Neuroscience.", honour: "The Brain Prize 2017", row: 6, x: 225 },
-  { id: "wolpert", name: "Daniel Wolpert", short: "Wolpert", theme: "movement", where: "Cambridge, then Columbia", knownFor: "Showed how the brain predicts the results of its own movements with internal models, and argues the brain exists to produce movement.", row: 6, x: 400 },
-  { id: "sahani", name: "Maneesh Sahani", short: "Sahani", theme: "computation", where: "Gatsby Unit, UCL", knownFor: "Builds statistical models that find the hidden structure in recordings from many neurons.", row: 6, x: 550 },
-  { id: "shenoy", name: "Krishna Shenoy", short: "Shenoy", theme: "movement", where: "Stanford", knownFor: "Built some of the fastest brain–computer interfaces and showed motor cortex works as a dynamical system. He died in 2023.", row: 6, x: 650 },
-  { id: "simoncelli", name: "Eero Simoncelli", short: "Simoncelli", theme: "computation", where: "NYU", knownFor: "Studies how the visual system is tuned to the statistics of natural images; co-created SSIM, a measure of image quality used across the video industry.", row: 6, x: 750 },
-  { id: "hatsopoulos", name: "Nicholas Hatsopoulos", short: "Hatsopoulos", theme: "movement", where: "University of Chicago", knownFor: "Studies how motor cortex plans and controls movement, including waves of activity that sweep across it; co-founded Cyberkinetics, which developed BrainGate.", row: 6, x: 925 },
-  { id: "jasanoff", name: "Alan Jasanoff", short: "Jasanoff", theme: "cells", where: "MIT", knownFor: "Designs molecular sensors that make brain chemistry and activity visible in MRI scans.", row: 6, x: 1025 },
-  { id: "carmena", name: "Jose Carmena", short: "Carmena", theme: "movement", where: "UC Berkeley", knownFor: "Showed monkeys reaching and grasping with a robot arm (2003), then studied how brains learn to control a BMI like a new limb.", row: 7, x: 50 },
-  { id: "kording", name: "Konrad Kording", short: "Kording", theme: "computation", where: "University of Pennsylvania", knownFor: "Showed that people combine sensory evidence and prior expectation almost optimally; also found that recorded neuron counts double about every seven years.", row: 7, x: 400 },
-  { id: "churchland", name: "Mark Churchland", short: "Churchland", theme: "movement", where: "Columbia", knownFor: "Showed that motor-cortex activity during reaching rotates through a few patterns, like a dynamical system, not a list of commands.", row: 7, x: 500 },
-  { id: "yu", name: "Byron Yu", short: "Yu", theme: "computation", where: "Carnegie Mellon", knownFor: "Develops methods (such as GPFA) that summarise many neurons by a few hidden signals, and uses BCIs to study how brains learn.", row: 7, x: 600 },
-  { id: "paninski", name: "Liam Paninski", short: "Paninski", theme: "computation", where: "Columbia", knownFor: "Develops statistical tools for decoding spike trains and analysing huge recordings; a co-founder of the International Brain Laboratory.", row: 7, x: 775 },
-  { id: "rosenberg", name: "Ari Rosenberg", short: "Rosenberg", theme: "senses", where: "UW–Madison", knownFor: "Studies how the brain builds a 3D world from flat images on the eyes, including how CIP and V3A encode the tilt of surfaces.", row: 7, x: 875 },
-  { id: "hai", name: "Aviad Hai", short: "Hai", theme: "cells", where: "UW–Madison", knownFor: "Builds miniature, wireless sensors that report neural activity to an MRI scanner or radio receiver, without wires through the skull.", row: 7, x: 1075 },
-  { id: "ganguly", name: "Karunesh Ganguly", short: "Ganguly", theme: "movement", where: "UC San Francisco", knownFor: "Studies how brains learn to use BCIs, the role of sleep in that learning, and recovery after stroke.", row: 8, x: 50 },
-  { id: "orsborn", name: "Amy Orsborn", short: "Orsborn", theme: "movement", where: "University of Washington", knownFor: "Designs BCIs that adapt to the brain while the brain adapts to them.", row: 8, x: 150 },
-  { id: "qin", name: "Qin Liu", short: "Me", theme: "you", where: "UW–Madison", knownFor: "An undergraduate researcher decoding movement from marmoset motor cortex, studying 3D vision in primates, and analysing recordings from miniature neural devices.", row: 8, x: 950 },
+  { id: "sherrington", name: "Charles Sherrington", theme: "cells", life: "1857–1952", where: "Liverpool and Oxford", knownFor: "Showed how reflexes are built from neurons talking to each other, and named the junction between them: the synapse.", honour: "Nobel Prize 1932" },
+  { id: "eccles", name: "John Eccles", theme: "cells", life: "1903–1997", where: "Sydney, Dunedin and Canberra", knownFor: "Recorded from inside neurons in the spinal cord to show how synapses excite or inhibit the next cell.", honour: "Nobel Prize 1963" },
+  { id: "bard", name: "Philip Bard", theme: "cells", life: "1898–1977", where: "Johns Hopkins", knownFor: "Studied how the brain produces emotion (the Cannon–Bard theory) and built the Johns Hopkins physiology department where Mountcastle trained." },
+  { id: "kuffler", name: "Stephen Kuffler", theme: "senses", life: "1913–1980", where: "Johns Hopkins, then Harvard", knownFor: "Discovered that retinal cells respond to a spot of light surrounded by darkness (or the reverse), and founded Harvard's neurobiology department." },
+  { id: "mountcastle", name: "Vernon Mountcastle", theme: "senses", life: "1918–2015", where: "Johns Hopkins", knownFor: "Discovered that the cortex is organised in columns of neurons sharing a job, and pioneered recording from awake, behaving monkeys." },
+  { id: "rose", name: "Jerzy Rose", theme: "senses", where: "Johns Hopkins, then UW–Madison", knownFor: "Mapped how the auditory nerve and brain encode the pitch and timing of sounds, much of it at the University of Wisconsin–Madison." },
+  { id: "hubel", name: "David Hubel", theme: "senses", life: "1926–2013", where: "Johns Hopkins, then Harvard", knownFor: "Found, with Torsten Wiesel, that neurons in visual cortex respond to edges at particular angles. He also built the tungsten microelectrode they used.", honour: "Nobel Prize 1981" },
+  { id: "wiesel", name: "Torsten Wiesel", theme: "senses", where: "Johns Hopkins, Harvard, then Rockefeller", knownFor: "Worked with David Hubel for over twenty years on how visual cortex is organised and how early experience shapes it.", honour: "Nobel Prize 1981" },
+  { id: "hopfield", name: "John Hopfield", theme: "computation", where: "Caltech and Princeton", knownFor: "A physicist who showed in 1982 that a network of simple model neurons can store memories as the low points of an energy landscape: the Hopfield network.", honour: "Nobel Prize in Physics 2024" },
+  { id: "rumelhart", name: "David Rumelhart", theme: "computation", life: "1942–2011", where: "UC San Diego, then Stanford", knownFor: "Co-led the 'parallel distributed processing' movement and, with Geoffrey Hinton and Ronald Williams, showed in 1986 how networks learn by backpropagation." },
+  { id: "merzenich", name: "Michael Merzenich", theme: "senses", where: "UC San Francisco", knownFor: "Showed that the brain's maps of the body and of sound are redrawn by experience, and helped develop the cochlear implant.", honour: "Kavli Prize 2016" },
+  { id: "ebner", name: "Ford Ebner", theme: "senses", where: "Brown, then Vanderbilt", knownFor: "Studied how the touch map in cortex is wired and how it changes with experience." },
+  { id: "burrows", name: "Malcolm Burrows", theme: "cells", where: "Cambridge", knownFor: "Worked out the neurons that control insect legs, and how locusts and froghoppers make their record-breaking jumps." },
+  { id: "sejnowski", name: "Terry Sejnowski", theme: "computation", where: "Salk Institute", knownFor: "Invented the Boltzmann machine with Geoffrey Hinton and co-wrote The Computational Brain; a founder of computational neuroscience as a field." },
+  { id: "hinton", name: "Geoffrey Hinton", theme: "computation", where: "Toronto", knownFor: "A founder of deep learning: backpropagation, Boltzmann machines and the networks behind modern AI.", honour: "Nobel Prize in Physics 2024" },
+  { id: "georgopoulos", name: "Apostolos Georgopoulos", theme: "movement", where: "Johns Hopkins, then Minnesota", knownFor: "Showed that adding up motor-cortex neurons' preferred directions predicts where the arm will move: the population vector behind many brain–computer interfaces." },
+  { id: "lisberger", name: "Stephen Lisberger", theme: "movement", where: "UC San Francisco, then Duke", knownFor: "Uses the eyes' smooth tracking of moving targets to study how the brain controls and learns movements." },
+  { id: "adelson", name: "Edward Adelson", theme: "senses", where: "MIT", knownFor: "Modelled how the brain senses motion, created the famous checker-shadow illusion, and co-invented the GelSight touch sensor for robots." },
+  { id: "donoghue", name: "John Donoghue", theme: "movement", where: "Brown", knownFor: "Led BrainGate, whose 2006 study let a man with paralysis move a cursor with a Utah array in his motor cortex, and co-founded Cyberkinetics." },
+  { id: "spira", name: "Micha Spira", theme: "cells", where: "Hebrew University of Jerusalem", knownFor: "Builds interfaces between neurons and electronics, such as gold mushroom-shaped electrodes that cells wrap around." },
+  { id: "shappir", name: "Joseph Shappir", theme: "cells", where: "Hebrew University of Jerusalem", knownFor: "An electrical engineer who, with Micha Spira and Aviad Hai, built gold 'mushroom' microelectrodes that record from inside neurons (Nature Methods, 2010)." },
+  { id: "chapin", name: "John Chapin", theme: "movement", where: "SUNY Downstate", knownFor: "In 1999, with Miguel Nicolelis, showed rats moving a robotic lever directly with neural activity." },
+  { id: "jordan", name: "Michael I. Jordan", theme: "computation", where: "UC Berkeley", knownFor: "A leading figure in machine learning and statistics, who began with models of how the brain learns and controls movement." },
+  { id: "schwartz", name: "Andrew Schwartz", theme: "movement", where: "Arizona State, then University of Pittsburgh", knownFor: "His lab let monkeys feed themselves with a robotic arm (2008), and then people with paralysis control robotic arms." },
+  { id: "andersen", name: "Richard Andersen", theme: "movement", where: "Caltech", knownFor: "Showed that parietal cortex holds plans and intentions, not just sensations, and built brain–computer interfaces that read them." },
+  { id: "henn", name: "Volker Henn", theme: "senses", where: "University of Zürich", knownFor: "Studied the vestibular system and eye movements in Zürich, where Dora Angelaki trained as a postdoc." },
+  { id: "hess", name: "Bernhard Hess", theme: "senses", where: "University of Zürich", knownFor: "Studied how the vestibular organs sense head motion and gravity, and how eye movements keep vision steady." },
+  { id: "angelaki", name: "Dora Angelaki", theme: "senses", where: "WashU, Baylor, then NYU", knownFor: "Studies how the brain combines balance, vision and other senses to tell where we are heading." },
+  { id: "laurent", name: "Gilles Laurent", theme: "cells", where: "Caltech, then Max Planck Institute for Brain Research", knownFor: "Studies how brain circuits compute: smell in locusts, sleep in lizards, camouflage in cuttlefish." },
+  { id: "bradley", name: "David C. Bradley", theme: "senses", where: "University of Chicago", knownFor: "Studied how the brain sees motion and recovers 3D shape from motion, from single neurons in area MT to perception." },
+  { id: "nicolelis", name: "Miguel Nicolelis", theme: "movement", where: "Duke", knownFor: "Recorded from many neurons at once to drive robot arms, and led the brain-controlled exoskeleton that kicked off the 2014 World Cup." },
+  { id: "dayan", name: "Peter Dayan", theme: "computation", where: "Gatsby Unit (UCL), then Max Planck Tübingen", knownFor: "Linked dopamine to the 'prediction errors' of reinforcement learning, and co-wrote the textbook Theoretical Neuroscience.", honour: "The Brain Prize 2017" },
+  { id: "wolpert", name: "Daniel Wolpert", theme: "movement", where: "Cambridge, then Columbia", knownFor: "Showed how the brain predicts the results of its own movements with internal models, and argues the brain exists to produce movement." },
+  { id: "sahani", name: "Maneesh Sahani", theme: "computation", where: "Gatsby Unit, UCL", knownFor: "Builds statistical models that find the hidden structure in recordings from many neurons." },
+  { id: "shenoy", name: "Krishna Shenoy", theme: "movement", where: "Stanford", knownFor: "Built some of the fastest brain–computer interfaces and showed motor cortex works as a dynamical system. He died in 2023." },
+  { id: "simoncelli", name: "Eero Simoncelli", theme: "computation", where: "NYU", knownFor: "Studies how the visual system is tuned to the statistics of natural images; co-created SSIM, a measure of image quality used across the video industry." },
+  { id: "hatsopoulos", name: "Nicholas Hatsopoulos", theme: "movement", where: "University of Chicago", knownFor: "Studies how motor cortex plans and controls movement, including waves of activity that sweep across it; co-founded Cyberkinetics, which developed BrainGate." },
+  { id: "jasanoff", name: "Alan Jasanoff", theme: "cells", where: "MIT", knownFor: "Designs molecular sensors that make brain chemistry and activity visible in MRI scans." },
+  { id: "hochberg", name: "Leigh Hochberg", theme: "movement", where: "Massachusetts General Hospital and Brown", knownFor: "A neurologist who directs the BrainGate clinical trials, in which people with paralysis control computers and robotic arms with implanted arrays." },
+  { id: "henderson", name: "Jaimie Henderson", theme: "movement", where: "Stanford", knownFor: "A neurosurgeon who co-led Stanford's Neural Prosthetics Translational Laboratory with Krishna Shenoy, behind record-setting typing, handwriting and speech BCIs." },
+  { id: "taylor", name: "Dawn Taylor", theme: "movement", where: "Arizona State, then Case Western Reserve", knownFor: "Showed in 2002, with Stephen Helms Tillery and Andrew Schwartz, that monkeys could steer a cursor in 3D with a few dozen motor-cortex neurons." },
+  { id: "bensmaia", name: "Sliman Bensmaia", theme: "senses", life: "1973–2023", where: "University of Chicago", knownFor: "Worked out how touch is encoded in the nervous system and used that code to restore touch through bionic hands." },
+  { id: "chang", name: "Edward Chang", theme: "movement", where: "UC San Francisco", knownFor: "A neurosurgeon who maps the brain's speech areas and decodes attempted speech from electrodes on the brain's surface." },
+  { id: "carmena", name: "Jose Carmena", theme: "movement", where: "UC Berkeley", knownFor: "Showed monkeys reaching and grasping with a robot arm (2003), then studied how brains learn to control a BMI like a new limb." },
+  { id: "kording", name: "Konrad Kording", theme: "computation", where: "University of Pennsylvania", knownFor: "Showed that people combine sensory evidence and prior expectation almost optimally; also found that recorded neuron counts double about every seven years." },
+  { id: "churchland", name: "Mark Churchland", theme: "movement", where: "Columbia", knownFor: "Showed that motor-cortex activity during reaching rotates through a few patterns, like a dynamical system, not a list of commands." },
+  { id: "yu", name: "Byron Yu", theme: "computation", where: "Carnegie Mellon", knownFor: "Develops methods (such as GPFA) that summarise many neurons by a few hidden signals, and uses BCIs to study how brains learn." },
+  { id: "paninski", name: "Liam Paninski", theme: "computation", where: "Columbia", knownFor: "Develops statistical tools for decoding spike trains and analysing huge recordings; a co-founder of the International Brain Laboratory." },
+  { id: "rosenberg", name: "Ari Rosenberg", theme: "senses", where: "UW–Madison", knownFor: "Studies how the brain builds a 3D world from flat images on the eyes, including how CIP and V3A encode the tilt of surfaces." },
+  { id: "hai", name: "Aviad Hai", theme: "cells", where: "UW–Madison", knownFor: "Builds miniature, wireless sensors that report neural activity to an MRI scanner or radio receiver, without wires through the skull." },
+  { id: "willett", name: "Frank Willett", theme: "movement", where: "Stanford", knownFor: "Led the 2021 handwriting and 2023 speech BCI studies, and now co-directs Stanford's Neural Prosthetics Translational Laboratory." },
+  { id: "ganguly", name: "Karunesh Ganguly", theme: "movement", where: "UC San Francisco", knownFor: "Studies how brains learn to use BCIs, the role of sleep in that learning, and recovery after stroke." },
+  { id: "orsborn", name: "Amy Orsborn", theme: "movement", where: "University of Washington", knownFor: "Designs BCIs that adapt to the brain while the brain adapts to them." },
+  { id: "huima", name: "Hui Ma", theme: "computation", where: "Ocean University of China", knownFor: "Leads a lab at Ocean University of China working on control and reinforcement learning, where I built learning-based controllers and multi-agent path planners." },
+  { id: "qin", name: "Qin Liu", theme: "you", where: "UW–Madison", knownFor: "An undergraduate researcher decoding movement from marmoset motor cortex, studying 3D vision in primates and analysing recordings from miniature neural devices, after starting out in reinforcement-learning control." },
 ];
 
 export type TreeLinkKind = "phd" | "postdoc" | "research";
@@ -711,53 +716,100 @@ export interface TreeLink {
   from: string;
   to: string;
   kind: TreeLinkKind;
+  /** When the training began (or the PhD year); placed on the map's time axis. */
+  year: number;
+  /** The year is an estimate from a decade or a range ("late 1930s"). */
+  approx?: boolean;
   /** Where and when, in a few words. */
   when: string;
+  /** For links added after the first version of the map: where this was checked. */
+  source?: string;
 }
 
 export const TREE_LINKS: TreeLink[] = [
-  { from: "sherrington", to: "eccles", kind: "phd", when: "Oxford, 1929" },
-  { from: "eccles", to: "kuffler", kind: "postdoc", when: "Sydney, late 1930s" },
-  { from: "kuffler", to: "wiesel", kind: "postdoc", when: "Johns Hopkins, 1955" },
-  { from: "kuffler", to: "hubel", kind: "postdoc", when: "Johns Hopkins, 1958" },
-  { from: "kuffler", to: "sejnowski", kind: "postdoc", when: "Harvard, 1979–81" },
-  { from: "hopfield", to: "sejnowski", kind: "phd", when: "Princeton, 1978" },
-  { from: "sejnowski", to: "dayan", kind: "postdoc", when: "Salk Institute, 1991–93" },
-  { from: "hinton", to: "dayan", kind: "postdoc", when: "Toronto, 1993–95" },
-  { from: "bard", to: "mountcastle", kind: "postdoc", when: "Johns Hopkins, 1940s" },
-  { from: "mountcastle", to: "merzenich", kind: "phd", when: "Johns Hopkins, 1968" },
-  { from: "rose", to: "merzenich", kind: "postdoc", when: "UW–Madison, late 1960s" },
-  { from: "mountcastle", to: "georgopoulos", kind: "postdoc", when: "Johns Hopkins, 1970s" },
-  { from: "mountcastle", to: "andersen", kind: "postdoc", when: "Johns Hopkins, around 1980" },
-  { from: "merzenich", to: "andersen", kind: "phd", when: "UC San Francisco, 1979" },
-  { from: "georgopoulos", to: "schwartz", kind: "postdoc", when: "Johns Hopkins, 1980s" },
-  { from: "andersen", to: "shenoy", kind: "postdoc", when: "Caltech, late 1990s" },
-  { from: "andersen", to: "sahani", kind: "phd", when: "Caltech, 1999" },
-  { from: "hopfield", to: "sahani", kind: "phd", when: "Caltech, 1999" },
-  { from: "shenoy", to: "churchland", kind: "postdoc", when: "Stanford, 2001–08" },
-  { from: "lisberger", to: "churchland", kind: "phd", when: "UC San Francisco" },
-  { from: "shenoy", to: "yu", kind: "phd", when: "Stanford, 2007" },
-  { from: "sahani", to: "yu", kind: "postdoc", when: "Gatsby Unit, UCL, 2007–09" },
-  { from: "chapin", to: "nicolelis", kind: "postdoc", when: "Hahnemann University, 1989–94" },
-  { from: "nicolelis", to: "carmena", kind: "postdoc", when: "Duke, 2002–05" },
-  { from: "carmena", to: "ganguly", kind: "postdoc", when: "UC Berkeley, late 2000s" },
-  { from: "carmena", to: "orsborn", kind: "phd", when: "UC Berkeley, 2013" },
-  { from: "rumelhart", to: "jordan", kind: "phd", when: "UC San Diego, 1985" },
-  { from: "jordan", to: "wolpert", kind: "postdoc", when: "MIT, 1992–95" },
-  { from: "wolpert", to: "kording", kind: "postdoc", when: "UCL, 2002–04" },
-  { from: "adelson", to: "simoncelli", kind: "phd", when: "MIT, 1993" },
-  { from: "simoncelli", to: "paninski", kind: "phd", when: "NYU, 2003" },
-  { from: "donoghue", to: "paninski", kind: "research", when: "Brown, as an undergraduate" },
-  { from: "ebner", to: "donoghue", kind: "phd", when: "Brown, 1979" },
-  { from: "burrows", to: "laurent", kind: "postdoc", when: "Cambridge, 1985–90" },
-  { from: "laurent", to: "hatsopoulos", kind: "postdoc", when: "Caltech, 1992–95" },
-  { from: "donoghue", to: "hatsopoulos", kind: "postdoc", when: "Brown, 1995–98" },
-  { from: "angelaki", to: "rosenberg", kind: "postdoc", when: "Washington University in St. Louis" },
-  { from: "spira", to: "hai", kind: "phd", when: "Hebrew University of Jerusalem" },
-  { from: "jasanoff", to: "hai", kind: "postdoc", when: "MIT" },
-  { from: "hatsopoulos", to: "qin", kind: "research", when: "University of Chicago, 2026–" },
-  { from: "rosenberg", to: "qin", kind: "research", when: "UW–Madison, 2024–" },
-  { from: "hai", to: "qin", kind: "research", when: "UW–Madison, 2025–" },
+  { from: "sherrington", to: "eccles", kind: "phd", year: 1929, when: "Oxford, 1929" },
+  { from: "eccles", to: "kuffler", kind: "postdoc", year: 1937, approx: true, when: "Sydney, late 1930s" },
+  { from: "kuffler", to: "wiesel", kind: "postdoc", year: 1955, when: "Johns Hopkins, 1955" },
+  { from: "kuffler", to: "hubel", kind: "postdoc", year: 1958, when: "Johns Hopkins, 1958" },
+  { from: "kuffler", to: "sejnowski", kind: "postdoc", year: 1979, when: "Harvard, 1979–81" },
+  { from: "hopfield", to: "sejnowski", kind: "phd", year: 1978, when: "Princeton, 1978" },
+  { from: "sejnowski", to: "dayan", kind: "postdoc", year: 1991, when: "Salk Institute, 1991–93" },
+  { from: "hinton", to: "dayan", kind: "postdoc", year: 1993, when: "Toronto, 1993–95" },
+  { from: "bard", to: "mountcastle", kind: "postdoc", year: 1945, approx: true, when: "Johns Hopkins, 1940s" },
+  { from: "mountcastle", to: "merzenich", kind: "phd", year: 1968, when: "Johns Hopkins, 1968" },
+  { from: "rose", to: "merzenich", kind: "postdoc", year: 1969, approx: true, when: "UW–Madison, late 1960s" },
+  { from: "mountcastle", to: "georgopoulos", kind: "postdoc", year: 1975, approx: true, when: "Johns Hopkins, 1970s" },
+  { from: "mountcastle", to: "andersen", kind: "postdoc", year: 1980, approx: true, when: "Johns Hopkins, around 1980" },
+  { from: "merzenich", to: "andersen", kind: "phd", year: 1979, when: "UC San Francisco, 1979" },
+  { from: "georgopoulos", to: "schwartz", kind: "postdoc", year: 1984, approx: true, when: "Johns Hopkins, 1980s" },
+  { from: "andersen", to: "shenoy", kind: "postdoc", year: 1997, approx: true, when: "Caltech, late 1990s" },
+  { from: "andersen", to: "sahani", kind: "phd", year: 1999, when: "Caltech, 1999" },
+  { from: "hopfield", to: "sahani", kind: "phd", year: 1999, when: "Caltech, 1999" },
+  { from: "shenoy", to: "churchland", kind: "postdoc", year: 2001, when: "Stanford, 2001–08" },
+  { from: "lisberger", to: "churchland", kind: "phd", year: 2001, approx: true, when: "UC San Francisco, around 2001" },
+  { from: "shenoy", to: "yu", kind: "phd", year: 2007, when: "Stanford, 2007" },
+  { from: "sahani", to: "yu", kind: "postdoc", year: 2007, when: "Gatsby Unit, UCL, 2007–09" },
+  { from: "chapin", to: "nicolelis", kind: "postdoc", year: 1989, when: "Hahnemann University, 1989–94" },
+  { from: "nicolelis", to: "carmena", kind: "postdoc", year: 2002, when: "Duke, 2002–05" },
+  { from: "carmena", to: "ganguly", kind: "postdoc", year: 2007, approx: true, when: "UC Berkeley, late 2000s" },
+  { from: "carmena", to: "orsborn", kind: "phd", year: 2013, when: "UC Berkeley, 2013" },
+  { from: "rumelhart", to: "jordan", kind: "phd", year: 1985, when: "UC San Diego, 1985" },
+  { from: "jordan", to: "wolpert", kind: "postdoc", year: 1992, when: "MIT, 1992–95" },
+  { from: "wolpert", to: "kording", kind: "postdoc", year: 2002, when: "UCL, 2002–04" },
+  { from: "adelson", to: "simoncelli", kind: "phd", year: 1993, when: "MIT, 1993" },
+  { from: "simoncelli", to: "paninski", kind: "phd", year: 2003, when: "NYU, 2003" },
+  { from: "donoghue", to: "paninski", kind: "research", year: 1996, approx: true, when: "Brown, as an undergraduate" },
+  { from: "ebner", to: "donoghue", kind: "phd", year: 1979, when: "Brown, 1979" },
+  { from: "burrows", to: "laurent", kind: "postdoc", year: 1985, when: "Cambridge, 1985–90" },
+  { from: "laurent", to: "hatsopoulos", kind: "postdoc", year: 1992, when: "Caltech, 1992–95" },
+  { from: "donoghue", to: "hatsopoulos", kind: "postdoc", year: 1995, when: "Brown, 1995–98" },
+  { from: "henn", to: "angelaki", kind: "postdoc", year: 1992, when: "University of Zürich, 1992–93", source: "https://en.wikipedia.org/wiki/Dora_Angelaki" },
+  { from: "hess", to: "angelaki", kind: "postdoc", year: 1992, when: "University of Zürich, 1992–93", source: "https://en.wikipedia.org/wiki/Dora_Angelaki" },
+  { from: "bradley", to: "rosenberg", kind: "phd", year: 2009, when: "University of Chicago, 2009", source: "https://neurotree.org/beta/peopleinfo.php?pid=12690" },
+  { from: "angelaki", to: "rosenberg", kind: "postdoc", year: 2009, approx: true, when: "Washington University in St. Louis, then Baylor, from 2009" },
+  { from: "spira", to: "hai", kind: "phd", year: 2011, when: "Hebrew University of Jerusalem, 2011", source: "https://badgertalks.wisc.edu/speaker/aviad-hai/" },
+  { from: "shappir", to: "hai", kind: "phd", year: 2011, when: "Hebrew University of Jerusalem, 2011, with Micha Spira", source: "https://badgertalks.wisc.edu/speaker/aviad-hai/" },
+  { from: "jasanoff", to: "hai", kind: "postdoc", year: 2012, approx: true, when: "MIT, after his 2011 PhD", source: "https://badgertalks.wisc.edu/speaker/aviad-hai/" },
+  { from: "merzenich", to: "chang", kind: "research", year: 2002, approx: true, when: "UC San Francisco, as a medical student", source: "https://en.wikipedia.org/wiki/Edward_Chang_(neurosurgeon)" },
+  { from: "huima", to: "qin", kind: "research", year: 2022, when: "Ocean University of China, 2022–23" },
+  { from: "rosenberg", to: "qin", kind: "research", year: 2024, when: "UW–Madison, 2024–" },
+  { from: "hai", to: "qin", kind: "research", year: 2025, when: "UW–Madison, 2025–" },
+  { from: "hatsopoulos", to: "qin", kind: "research", year: 2026, when: "University of Chicago, 2026–" },
+];
+
+export interface TreePaper {
+  id: string;
+  /** People on the map who are authors, in author order. */
+  authors: string[];
+  year: number;
+  title: string;
+  venue: string;
+  /** All authors, short ("Hubel & Wiesel", "Hochberg et al."). */
+  byline: string;
+  /** The publisher record (doi.org). */
+  url: string;
+}
+
+/**
+ * Papers that join branches of the map. Mentors and trainees nearly always publish together,
+ * so those papers are not drawn; these show who worked with whom across lineages.
+ */
+export const TREE_PAPERS: TreePaper[] = [
+  { id: "hubel-1959", authors: ["hubel", "wiesel"], year: 1959, title: "Receptive fields of single neurones in the cat's striate cortex", venue: "Journal of Physiology", byline: "Hubel & Wiesel", url: "https://doi.org/10.1113/jphysiol.1959.sp006308" },
+  { id: "ackley-1985", authors: ["hinton", "sejnowski"], year: 1985, title: "A learning algorithm for Boltzmann machines", venue: "Cognitive Science", byline: "Ackley, Hinton & Sejnowski", url: "https://doi.org/10.1016/s0364-0213(85)80012-4" },
+  { id: "rumelhart-1986", authors: ["rumelhart", "hinton"], year: 1986, title: "Learning representations by back-propagating errors", venue: "Nature", byline: "Rumelhart, Hinton & Williams", url: "https://doi.org/10.1038/323533a0" },
+  { id: "jacobs-1991", authors: ["jordan", "hinton"], year: 1991, title: "Adaptive mixtures of local experts", venue: "Neural Computation", byline: "Jacobs, Jordan, Nowlan & Hinton", url: "https://doi.org/10.1162/neco.1991.3.1.79" },
+  { id: "bradley-1998", authors: ["bradley", "andersen"], year: 1998, title: "Encoding of three-dimensional structure-from-motion by primate area MT neurons", venue: "Nature", byline: "Bradley, Chang & Andersen", url: "https://doi.org/10.1038/33688" },
+  { id: "serruya-2002", authors: ["hatsopoulos", "paninski", "donoghue"], year: 2002, title: "Instant neural control of a movement signal", venue: "Nature", byline: "Serruya, Hatsopoulos, Paninski, Fellows & Donoghue", url: "https://doi.org/10.1038/416141a" },
+  { id: "taylor-2002", authors: ["taylor", "schwartz"], year: 2002, title: "Direct cortical control of 3D neuroprosthetic devices", venue: "Science", byline: "Taylor, Helms Tillery & Schwartz", url: "https://doi.org/10.1126/science.1070291" },
+  { id: "hochberg-2006", authors: ["hochberg", "donoghue"], year: 2006, title: "Neuronal ensemble control of prosthetic devices by a human with tetraplegia", venue: "Nature", byline: "Hochberg et al.", url: "https://doi.org/10.1038/nature04970" },
+  { id: "yu-2009", authors: ["yu", "shenoy", "sahani"], year: 2009, title: "Gaussian-process factor analysis for low-dimensional single-trial analysis of neural population activity", venue: "Journal of Neurophysiology", byline: "Yu, Cunningham, Santhanam, Ryu, Shenoy & Sahani", url: "https://doi.org/10.1152/jn.90941.2008" },
+  { id: "hai-2010", authors: ["hai", "shappir", "spira"], year: 2010, title: "In-cell recordings by extracellular microelectrodes", venue: "Nature Methods", byline: "Hai, Shappir & Spira", url: "https://doi.org/10.1038/nmeth.1420" },
+  { id: "churchland-2010", authors: ["churchland", "yu", "bradley", "lisberger", "sahani", "shenoy"], year: 2010, title: "Stimulus onset quenches neural variability: a widespread cortical phenomenon", venue: "Nature Neuroscience", byline: "Churchland et al. (26 authors)", url: "https://doi.org/10.1038/nn.2501" },
+  { id: "jarosiewicz-2015", authors: ["henderson", "shenoy", "donoghue", "hochberg"], year: 2015, title: "Virtual typing by people with tetraplegia using a self-calibrating intracortical brain-computer interface", venue: "Science Translational Medicine", byline: "Jarosiewicz et al.", url: "https://doi.org/10.1126/scitranslmed.aac7328" },
+  { id: "suresh-2020", authors: ["hatsopoulos", "bensmaia"], year: 2020, title: "Neural population dynamics in motor cortex are different for reach and grasp", venue: "eLife", byline: "Suresh, Goodman, Okorokova, Kaufman, Hatsopoulos & Bensmaia", url: "https://doi.org/10.7554/eLife.58848" },
+  { id: "willett-2021", authors: ["willett", "hochberg", "henderson", "shenoy"], year: 2021, title: "High-performance brain-to-text communication via handwriting", venue: "Nature", byline: "Willett, Avansino, Hochberg, Henderson & Shenoy", url: "https://doi.org/10.1038/s41586-021-03506-2" },
+  { id: "moses-2021", authors: ["ganguly", "chang"], year: 2021, title: "Neuroprosthesis for decoding speech in a paralyzed person with anarthria", venue: "New England Journal of Medicine", byline: "Moses et al.", url: "https://doi.org/10.1056/NEJMoa2027540" },
 ];
 
 /** Firsts in brain–computer interfaces; names in the tree appear in it. */
@@ -774,22 +826,6 @@ export const BCI_TIMELINE: TimelineEvent[] = [
   { year: "2012", title: "People reach again", body: "BrainGate participants control robotic arms in three dimensions; one drinks coffee on her own for the first time in years. Pittsburgh's team follows in 2013." },
   { year: "2021", title: "Handwriting", body: "Willett, Henderson, Shenoy and colleagues decode imagined handwriting at about 90 characters a minute." },
   { year: "2023", title: "Speech", body: "Two teams decode attempted speech at 62 and 78 words a minute, one from a Utah array and one from ECoG on the brain's surface." },
-];
-
-export interface TreeTie {
-  a: string;
-  b: string;
-  what: string;
-}
-
-/** Famous partnerships between people in the tree (not mentorship). */
-export const TREE_TIES: TreeTie[] = [
-  { a: "hubel", b: "wiesel", what: "Worked side by side for over twenty years; shared the 1981 Nobel Prize" },
-  { a: "rumelhart", b: "hinton", what: "Backpropagation paper with Ronald Williams, Nature 1986" },
-  { a: "sejnowski", b: "hinton", what: "Invented the Boltzmann machine, 1983–85" },
-  { a: "hopfield", b: "hinton", what: "Shared the 2024 Nobel Prize in Physics" },
-  { a: "hatsopoulos", b: "paninski", what: "'Instant neural control of a movement signal', Nature 2002, with Donoghue" },
-  { a: "donoghue", b: "shenoy", what: "Partners in the BrainGate clinical trials" },
 ];
 
 // ---------------------------------------------------------------------------------------
