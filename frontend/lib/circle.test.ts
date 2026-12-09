@@ -86,21 +86,26 @@ describe("circle layout", () => {
   const overlaps = (a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }) =>
     a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+  // These two sweep every circle, so they collect problems and assert once: an expect() per
+  // pair or per sample point (about a million of them) is what made CI time out.
   it("keeps every label inside the drawing, clear of other labels and of every node, for everyone on the tree", () => {
+    const problems = new Set<string>();
     for (const p of TREE_PEOPLE)
       for (const period of periods) {
         const l = layoutCircle(p.id, data, period, CIRCLE_MIN_W);
         const all = [...l.nodes, l.centre];
         const labels = all.map((n) => labelOf(n).box);
-        for (const b of labels) expect(b.x0 >= 0 && b.x1 <= l.width && b.y0 >= 0 && b.y1 <= CIRCLE_H, `${p.id} ${period}: ${b.key} leaves the drawing`).toBe(true);
+        for (const b of labels) if (!(b.x0 >= 0 && b.x1 <= l.width && b.y0 >= 0 && b.y1 <= CIRCLE_H)) problems.add(`${p.id} ${period}: ${b.key} leaves the drawing`);
         for (let i = 0; i < labels.length; i++) {
-          for (let j = i + 1; j < labels.length; j++) expect(overlaps(labels[i]!, labels[j]!), `${p.id} ${period}: ${labels[i]!.key} / ${labels[j]!.key}`).toBe(false);
-          for (const n of all) if (n.key !== labels[i]!.key) expect(overlaps(labels[i]!, nodeBox(n)), `${p.id} ${period}: label ${labels[i]!.key} on node ${n.key}`).toBe(false);
+          for (let j = i + 1; j < labels.length; j++) if (overlaps(labels[i]!, labels[j]!)) problems.add(`${p.id} ${period}: ${labels[i]!.key} / ${labels[j]!.key}`);
+          for (const n of all) if (n.key !== labels[i]!.key && overlaps(labels[i]!, nodeBox(n))) problems.add(`${p.id} ${period}: label ${labels[i]!.key} on node ${n.key}`);
         }
       }
+    expect([...problems]).toEqual([]);
   });
 
   it("keeps the arrows to teachers and trainees clear of the co-authors on the ring and their labels", () => {
+    const problems = new Set<string>();
     for (const p of TREE_PEOPLE)
       for (const period of periods) {
         const l = layoutCircle(p.id, data, period);
@@ -109,11 +114,12 @@ describe("circle layout", () => {
         for (const f of l.nodes.filter((n) => n.role !== "coauthor")) {
           for (let t = 0; t <= 1; t += 0.01) {
             const [x, y] = [f.x + t * (l.cx - f.x), f.y + t * (l.cy - f.y)];
-            for (const n of ring) expect(Math.hypot(n.x - x, n.y - y), `${p.id} ${period}: arrow to ${f.key} crosses ${n.key}`).toBeGreaterThan(n.r + 3);
-            for (const b of boxes) expect(x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1, `${p.id} ${period}: arrow to ${f.key} crosses label ${b.key}`).toBe(false);
+            for (const n of ring) if (Math.hypot(n.x - x, n.y - y) <= n.r + 3) problems.add(`${p.id} ${period}: arrow to ${f.key} crosses ${n.key}`);
+            for (const b of boxes) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) problems.add(`${p.id} ${period}: arrow to ${f.key} crosses label ${b.key}`);
           }
         }
       }
+    expect([...problems]).toEqual([]);
   });
 
   it("puts teachers above, trainees below and the strongest co-authors on the ring", () => {
