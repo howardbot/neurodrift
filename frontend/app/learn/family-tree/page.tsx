@@ -25,6 +25,8 @@ export default function FamilyTreeGuide() {
           <Term id="brain-computer-interface">brain–computer interfaces</Term>, joined by {TREE_LINKS.length} mentoring links and{" "}
           {TREE_PAPERS.length} papers written together. Each person has a row; time runs from left to right.
           Click anyone to light up who trained them, whom they trained and whom they published with, or ask how two people are connected.
+          Switch to <strong>Circle</strong> to put one person in the middle, with their teachers above, their trainees below and the people
+          they have written the most papers with around them.
         </p>
       </Section>
 
@@ -32,7 +34,8 @@ export default function FamilyTreeGuide() {
         label="Interactive · family tree"
         caption={
           <>
-            An arrow runs from mentor to trainee at the year the training began (solid: PhD, dashed: postdoc, dotted: research training). An
+            An arrow runs from mentor to trainee, at the year of the degree for a PhD and at the year the training began otherwise (solid: PhD,
+            dashed: postdoc, dotted: research training). An
             orange line joins the people who wrote a paper together (◆), at the year it came out. Mentors and trainees nearly always publish
             together, so each paper shown also brings together people who did not train each other: partners, co-advisors or collaborating
             labs. A selected, simplified slice of a much larger family. Each link was
@@ -44,7 +47,12 @@ export default function FamilyTreeGuide() {
             <a href="https://mathgenealogy.org" className="underline hover:text-accent-600" target="_blank" rel="noreferrer">
               Mathematics Genealogy Project
             </a>
-            , and each paper against its publisher&apos;s record.
+            , and each paper against its publisher&apos;s record. In the Circle view, papers written together are counted from a{" "}
+            <a href="https://openalex.org" className="underline hover:text-accent-600" target="_blank" rel="noreferrer">
+              OpenAlex
+            </a>{" "}
+            snapshot: journal articles, reviews and letters only, leaving out preprints, book chapters and papers with more than 25 authors.
+            OpenAlex sometimes splits one person or merges two with the same name, so treat the counts as close, not exact.
           </>
         }
       >
