@@ -156,7 +156,11 @@ export default function CircleView({ selected, onSelect, period }: { selected: s
           height={CIRCLE_H}
           viewBox={`0 0 ${layout.width} ${CIRCLE_H}`}
           role="img"
-          aria-label={`${centre.name}'s circle: teachers above, trainees below and the people they wrote the most papers with around them. The same people are listed in the table below.`}
+          aria-label={
+            selected === "qin"
+              ? "My circle: the labs I have trained in, shown above me. They are also listed in the table below."
+              : `${centre.name}'s circle: teachers above, trainees below and the people they wrote the most papers with around them. The same people are listed in the table below.`
+          }
           className="mx-auto block"
         >
           <circle cx={cx} cy={cy} r={RING_R} fill="none" strokeDasharray="2 5" className="stroke-zinc-200 dark:stroke-zinc-800" />
@@ -252,14 +256,14 @@ export default function CircleView({ selected, onSelect, period }: { selected: s
         </svg>
       </div>
 
-      <CircleLegend maxPapers={maxPapers} hidden={layout.hidden} />
+      <CircleLegend maxPapers={maxPapers} hidden={layout.hidden} ties={nodes.some((n) => n.tie)} />
 
       <CircleTable layout={layout} period={period} onHover={setHover} onActivate={activate} activeKey={activeKey} />
     </div>
   );
 }
 
-function CircleLegend({ maxPapers, hidden }: { maxPapers: number; hidden: number }) {
+function CircleLegend({ maxPapers, hidden, ties }: { maxPapers: number; hidden: number; ties: boolean }) {
   const size = (cites: number) => {
     const r = radiusFor(cites);
     return (
@@ -299,13 +303,21 @@ function CircleLegend({ maxPapers, hidden }: { maxPapers: number; hidden: number
         <span className="flex items-center gap-1">
           Cited {size(1000)} 1,000 {size(10_000)} 10,000 {size(100_000)} 100,000+ times
         </span>
-        <span className="flex items-center gap-1.5">
-          {width(1)} 1 paper {width(maxPapers)} {maxPapers} papers together
-        </span>
+        {ties && (
+          <span className="flex items-center gap-1.5">
+            {maxPapers > 1 ? (
+              <>
+                {width(1)} 1 paper {width(maxPapers)} {maxPapers} papers together
+              </>
+            ) : (
+              <>{width(1)} 1 paper together</>
+            )}
+          </span>
+        )}
         <span className="flex items-center gap-1.5">{dash()} PhD</span>
         <span className="flex items-center gap-1.5">{dash(DASH.postdoc)} Postdoc</span>
         <span className="flex items-center gap-1.5">{dash(DASH.research)} Research training</span>
-        <span>Faded: no paper together since {DATA.recentFrom}</span>
+        {ties && <span>Faded: no paper together since {DATA.recentFrom}</span>}
       </div>
       <p>
         Field is each person&apos;s most frequent research area in OpenAlex; places are their latest listed affiliation, so they can lag a move.
@@ -338,7 +350,7 @@ function CircleTable({
     <div className="overflow-x-auto border-t border-zinc-200 dark:border-zinc-800">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="px-3 pt-3 text-left text-sm font-semibold">
-          Everyone in {layout.centre.name}&apos;s circle{period === "recent" ? ` since ${DATA.recentFrom}` : ""}
+          Everyone in {layout.centre.treeId === "qin" ? "my" : `${layout.centre.name}'s`} circle{period === "recent" ? ` since ${DATA.recentFrom}` : ""}
         </caption>
         <thead>
           <tr className="border-b border-zinc-200 dark:border-zinc-800">
