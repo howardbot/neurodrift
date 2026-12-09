@@ -1,9 +1,9 @@
 import { TREE_LINKS, TREE_PAPERS, TREE_PEOPLE, type TreeLink, type TreePaper } from "@/content/learn";
 
 // Layout and graph helpers for the academic family timeline (/learn/family-tree): one row per
-// person, time running left to right. A mentoring link is drawn at the year the training
-// began, from the mentor's row to the trainee's; a paper joins its authors' rows at the year
-// it was published.
+// person, time running left to right. A mentoring link is drawn from the mentor's row to the
+// trainee's, at the year of the degree for a PhD and at the year the training began otherwise;
+// a paper joins its authors' rows at the year it was published.
 
 export const YEAR_FROM = 1925;
 export const YEAR_TO = 2030;

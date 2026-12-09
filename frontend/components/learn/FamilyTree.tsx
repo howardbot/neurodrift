@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { TREE_LINK_LABEL, TREE_LINKS, TREE_PAPERS, TREE_PEOPLE, TREE_THEMES, type TreeLink, type TreePaper, type TreePerson } from "@/content/learn";
 import {
@@ -25,10 +26,17 @@ import {
   xOf,
   type PathStep,
 } from "@/lib/tree";
+import type { Period } from "@/lib/circle";
+
+// The Circle view and its co-authorship data load only when someone opens it.
+const CircleView = dynamic(() => import("@/components/learn/CircleView"), {
+  ssr: false,
+  loading: () => <p className="px-3 py-24 text-center text-sm text-zinc-500">Loading the circle…</p>,
+});
 
 // Academic family timeline: one row per person, time left to right. Mentoring links are
-// arrows from mentor to trainee at the year the training began (solid PhD, dashed postdoc,
-// dotted research training); co-authored papers are orange lines joining their authors'
+// arrows from mentor to trainee at the year of the degree for a PhD, otherwise when the training
+// began (solid PhD, dashed postdoc, dotted research training); co-authored papers are orange lines joining their authors'
 // rows (◆) at the year of publication. Clicking a name lights up that person's lineage
 // (accent) and the papers they wrote (orange); everything else steps back to grey.
 
@@ -370,7 +378,8 @@ function ListView({ onSelect, selected }: { onSelect: (id: string) => void; sele
 export function FamilyTree() {
   const [selected, setSelected] = useState(ME);
   const [showPapers, setShowPapers] = useState(true);
-  const [view, setView] = useState<"map" | "list">("map");
+  const [view, setView] = useState<"map" | "circle" | "list">("map");
+  const [period, setPeriod] = useState<Period>("all");
   const [pair, setPair] = useState<[string, string]>([ME, "hubel"]);
   const [mode, setMode] = useState<"lineage" | "path">("lineage");
   const [hover, setHover] = useState<Hover | null>(null);
@@ -502,12 +511,42 @@ export function FamilyTree() {
         <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={() => select(ME)}>
           Trace my roots
         </button>
-        <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-          <input type="checkbox" checked={showPapers} onChange={(e) => setShowPapers(e.target.checked)} />
-          Papers written together
-        </label>
+        {view === "circle" ? (
+          <>
+          <select
+            aria-label="Person in the middle"
+            value={selected}
+            onChange={(e) => select(e.target.value)}
+            className="min-w-0 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+          >
+            {byName.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id === ME ? "Me (Qin Liu)" : p.name}
+              </option>
+            ))}
+          </select>
+          <div className="flex rounded-md border border-zinc-300 p-0.5 text-xs dark:border-zinc-700" role="group" aria-label="Years">
+            {(["all", "recent"] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={period === p}
+                onClick={() => setPeriod(p)}
+                className={`rounded px-2.5 py-1 font-medium ${period === p ? "bg-accent-600 text-white" : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"}`}
+              >
+                {p === "all" ? "All years" : "Last 10 years"}
+              </button>
+            ))}
+          </div>
+          </>
+        ) : (
+          <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <input type="checkbox" checked={showPapers} onChange={(e) => setShowPapers(e.target.checked)} />
+            Papers written together
+          </label>
+        )}
         <div className="ml-auto flex rounded-md border border-zinc-300 p-0.5 text-xs dark:border-zinc-700" role="group" aria-label="View">
-          {(["map", "list"] as const).map((v) => (
+          {(["map", "circle", "list"] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -515,7 +554,7 @@ export function FamilyTree() {
               onClick={() => setView(v)}
               className={`rounded px-2.5 py-1 font-medium ${view === v ? "bg-accent-600 text-white" : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"}`}
             >
-              {v === "map" ? "Map" : "List"}
+              {v === "map" ? "Map" : v === "circle" ? "Circle" : "List"}
             </button>
           ))}
         </div>
@@ -634,6 +673,8 @@ export function FamilyTree() {
           </div>
           <Legend />
         </>
+      ) : view === "circle" ? (
+        <CircleView selected={selected} onSelect={select} period={period} />
       ) : (
         <ListView onSelect={select} selected={selected} />
       )}
